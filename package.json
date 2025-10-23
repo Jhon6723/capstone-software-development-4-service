@@ -4,11 +4,12 @@
   "description": "WasiQhatu Marketplace API",
   "main": "app.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node src/app.js",
     "dev": "nodemon server.js"
   },
   "dependencies": {
     "express": "^4.18.2",
+    "mongoose": "^7.0.0",
     "swagger-ui-express": "^5.0.0"
   },
   "devDependencies": {
