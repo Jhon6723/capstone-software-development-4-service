@@ -7,16 +7,16 @@
   },
   "servers": [
     {
-      "url": "https://api.wasiqhatu.com/v1",
+      "url": "https://api.wasiqhatu.com",
       "description": "Production Server"
     },
     {
-      "url": "http://localhost:3000/v1",
+      "url": "http://localhost:3000",
       "description": "Local Development Server"
     }
   ],
   "paths": {
-    "/auth/login": {
+    "/api/auth/login": {
       "post": {
         "summary": "User login",
         "description": "Authenticate a user with email and password.",
@@ -59,7 +59,7 @@
         }
       }
     },
-    "/auth/register": {
+    "/api/auth/register": {
       "post": {
         "summary": "User registration",
         "description": "Register a new user into WasiQhatu Marketplace.",
@@ -89,113 +89,19 @@
         }
       }
     },
-
-    "/users": {
-      "get": {
-        "summary": "Get all users",
-        "responses": {
-          "200": {
-            "description": "List of all users",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/User" }
-                }
-              }
-            }
-          }
-        }
-      },
+    
+    "/api/products": {
       "post": {
-        "summary": "Create user",
+        "summary": "Create a new product",
+        "description": "Create a new product in the database",
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/User" } }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "User created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } }
-          }
-        }
-      }
-    },
-
-    "/users/{id}": {
-      "get": {
-        "summary": "Get user by ID",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": {
-            "description": "User found",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/User" } }
-            }
-          },
-          "404": {
-            "description": "User not found",
-            "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
-            }
-          }
-        }
-      },
-      "put": {
-        "summary": "Update user by ID",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } }
-        },
-        "responses": {
-          "200": {
-            "description": "User updated",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete user by ID",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "204": { "description": "User deleted successfully" },
-          "404": { "description": "User not found" }
-        }
-      }
-    },
-
-    "/products": {
-      "get": {
-        "summary": "Get all products",
-        "responses": {
-          "200": {
-            "description": "List of all products",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/Product" }
-                }
+            "application/json": { 
+              "schema": { 
+                "$ref": "#/components/schemas/ProductInput" 
               }
             }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create product",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/Product" } }
           }
         },
         "responses": {
@@ -204,36 +110,77 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/Product" } }
             }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
           }
         }
       }
     },
 
-    "/products/{id}": {
+    "/api/products/{id}": {
       "get": {
         "summary": "Get product by ID",
+        "description": "Retrieve a specific product by its ID",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          { 
+            "name": "id", 
+            "in": "path", 
+            "required": true, 
+            "description": "Product ID",
+            "schema": { "type": "string" } 
+          }
         ],
         "responses": {
           "200": {
             "description": "Product found",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Product" } } }
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Product" } }
+            }
           },
           "404": {
             "description": "Product not found",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+            "content": {
+              "application/json": { 
+                "schema": { 
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Product not found" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
           }
         }
       },
       "put": {
-        "summary": "Update product",
+        "summary": "Update product by ID",
+        "description": "Update an existing product",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          { 
+            "name": "id", 
+            "in": "path", 
+            "required": true, 
+            "description": "Product ID",
+            "schema": { "type": "string" } 
+          }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Product" } } }
+          "content": { 
+            "application/json": { 
+              "schema": { "$ref": "#/components/schemas/ProductUpdate" } 
+            } 
+          }
         },
         "responses": {
           "200": {
@@ -241,16 +188,63 @@
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/Product" } }
             }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": { 
+                "schema": { 
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Product not found" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
           }
         }
       },
       "delete": {
-        "summary": "Delete product",
+        "summary": "Delete product by ID",
+        "description": "Delete a product from the database",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          { 
+            "name": "id", 
+            "in": "path", 
+            "required": true, 
+            "description": "Product ID",
+            "schema": { "type": "string" } 
+          }
         ],
         "responses": {
-          "204": { "description": "Product deleted successfully" }
+          "204": { 
+            "description": "Product deleted successfully" 
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": { 
+                "schema": { 
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string", "example": "Product not found" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
         }
       }
     }
@@ -270,17 +264,44 @@
       "Product": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "example": "P1001" },
+          "_id": { "type": "string", "example": "64b2f9d1c2e1a3" },
           "name": { "type": "string", "example": "Artesanía de barro" },
-          "price": { "type": "number", "example": 35.5 },
           "description": { "type": "string", "example": "Vasija artesanal hecha a mano." },
-          "sellerId": { "type": "string", "example": "64b2f9d1c2e1a3" }
+          "price": { "type": "number", "example": 35.5 },
+          "stock": { "type": "number", "example": 10 },
+          "createdBy": { "type": "string", "example": "64b2f9d1c2e1a3" },
+          "isActive": { "type": "boolean", "example": true },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },
+          "updatedAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" }
         },
-        "required": ["name", "price"]
+        "required": ["name", "price", "stock", "createdBy"]
+      },
+      "ProductInput": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Artesanía de barro" },
+          "description": { "type": "string", "example": "Vasija artesanal hecha a mano." },
+          "price": { "type": "number", "example": 35.5 },
+          "stock": { "type": "number", "example": 10 },
+          "createdBy": { "type": "string", "example": "64b2f9d1c2e1a3" },
+          "isActive": { "type": "boolean", "example": true }
+        },
+        "required": ["name", "price", "stock", "createdBy"]
+      },
+      "ProductUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Artesanía de barro actualizada" },
+          "description": { "type": "string", "example": "Vasija artesanal hecha a mano con nuevos detalles." },
+          "price": { "type": "number", "example": 40.0 },
+          "stock": { "type": "number", "example": 15 },
+          "isActive": { "type": "boolean", "example": true }
+        }
       },
       "Error": {
         "type": "object",
         "properties": {
+          "error": { "type": "string", "example": "Resource not found" },
           "message": { "type": "string", "example": "Resource not found" },
           "status": { "type": "integer", "example": 404 }
         }

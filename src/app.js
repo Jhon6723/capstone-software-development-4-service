@@ -1,39 +1,39 @@
 const express = require('express');
-const mongoose = require('mongoose');
-const app = express();
-const port = 3000;
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocument = require('../swagger.json'); 
+const dbConfig = require('./infraestructure/db.config');
 
-// Basic middleware
+const app = express();
+
+// Middleware para JSON
 app.use(express.json());
 
-// Connecting to MongoDB
-const mongoURI = process.env.MONGODB_URI || 'mongodb://mongodb:27017/miapp';
+// Import routes
+const authRoutes = require('./api/routes/auth.routes');
+const productRoutes = require('./api/routes/product.routes');
 
-console.log('🔄 Trying to connect to MongoDB:', mongoURI);
+// Configurar Swagger UI
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-mongoose.connect(mongoURI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-.then(() => {
-  console.log('✅ Connected to MongoDB successfully');
-})
-.catch((error) => {
-  console.log('❌ Error connecting to MongoDB:', error.message);
-});
+// Use routes
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
 
-// Test route
+// Initialize database connection
+dbConfig.connect();
+
+// Ruta de prueba
 app.get('/', (req, res) => {
   res.json({ 
-    message: 'Backend working!', 
-    database: mongoose.connection.readyState === 1 ? 'Connected' : 'Offline',
+    message: 'WasiQhatu API is running!',
+    database: dbConfig.getConnectionStatus(),
     timestamp: new Date().toISOString()
   });
 });
 
 // Health check route
 app.get('/health', (req, res) => {
-  const dbStatus = mongoose.connection.readyState === 1 ? 'healthy' : 'unhealthy';
+  const dbStatus = dbConfig.isConnected() ? 'healthy' : 'unhealthy';
   res.json({
     status: 'OK',
     database: dbStatus,
@@ -41,7 +41,8 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.listen(port, '0.0.0.0', () => {
-  console.log(`🚀 Server running on port ${port}`);
-  console.log(`📊 MongoDB Status: ${mongoose.connection.readyState === 1 ? 'Connected' : 'Offline'}`);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+  console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);
 });
