@@ -10,12 +10,14 @@ app.use(express.json());
 
 // Import routes
 const authRoutes = require('./api/routes/auth.routes');
+const productRoutes = require('./api/routes/product.routes');
 
 // Configurar Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // Use routes
 app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
 
 // Initialize database connection
 dbConfig.connect();

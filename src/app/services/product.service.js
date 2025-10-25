@@ -1,0 +1,102 @@
+const ProductRepositoryImpl = require('../../infraestructure/database/product.repository.impl');
+
+/**
+ * Product Service - Handles business logic for product operations
+ */
+class ProductService {
+    /**
+     * Initialize ProductService with repository dependency
+     */
+    constructor() {
+        this.productRepository = new ProductRepositoryImpl();
+    }
+
+    /**
+     * Creates a new product with business logic validation
+     * @param {Object} productData - Product data to create
+     * @param {string} productData.name - Product name
+     * @param {string} [productData.description] - Product description
+     * @param {number} productData.price - Product price
+     * @param {number} productData.stock - Product stock quantity
+     * @param {string} productData.createdBy - User ID who created the product
+     * @param {boolean} [productData.isActive] - Product active status
+     * @returns {Promise<Object>} Created product object
+     * @throws {Error} When product creation fails or validation errors
+     */
+    async createProduct(productData) {
+        try {
+            const { name, description, price, stock, createdBy, isActive } = productData;
+            const newProduct = await this.productRepository.create({
+                name,
+                description,
+                price,
+                stock,
+                createdBy,
+                isActive
+            });
+            return newProduct;
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    /**
+     * Retrieves a product by its ID
+     * @param {string} id - Product ID to search for
+     * @returns {Promise<Object|null>} Product object if found, null otherwise
+     * @throws {Error} When database query fails
+     */
+    async getProductById(id) {
+        try {
+            const product = await this.productRepository.findById(id);
+            return product;
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    /**
+     * Updates an existing product with business logic validation
+     * @param {string} id - Product ID to update
+     * @param {Object} updateData - Data to update
+     * @param {string} [updateData.name] - New product name
+     * @param {string} [updateData.description] - New product description
+     * @param {number} [updateData.price] - New product price
+     * @param {number} [updateData.stock] - New product stock quantity
+     * @param {boolean} [updateData.isActive] - New active status
+     * @returns {Promise<Object|null>} Updated product object if found, null otherwise
+     * @throws {Error} When update operation fails or validation errors
+     */
+    async updateProduct(id, updateData) {
+        try {
+            const { name, description, price, stock, isActive } = updateData;
+            const updatedProduct = await this.productRepository.update(id, {
+                name,
+                description,
+                price,
+                stock,
+                isActive
+            });
+            return updatedProduct;
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    /**
+     * Deletes a product by its ID
+     * @param {string} id - Product ID to delete
+     * @returns {Promise<boolean>} True if product was deleted, false if not found
+     * @throws {Error} When delete operation fails
+     */
+    async deleteProduct(id) {
+        try {
+            const deleted = await this.productRepository.delete(id);
+            return deleted;
+        } catch (error) {
+            throw error;
+        }
+    };
+};
+
+module.exports = ProductService;

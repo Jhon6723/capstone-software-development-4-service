@@ -63,3 +63,5 @@ class ProductRepositoryImpl extends ProductRepository {
         }
     };
 };
+
+module.exports = ProductRepositoryImpl;
