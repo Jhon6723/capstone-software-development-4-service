@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 class DatabaseConfig {
   constructor() {
-    this.mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/wasiqhatu';
+    this.mongoURI = process.env.DB_URL;
   }
 
   async connect() {

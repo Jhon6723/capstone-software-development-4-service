@@ -9,8 +9,8 @@ const UserRepositoryImpl = require('../../infraestructure/database/user.reposito
 class AuthService {
   constructor() {
     this.userRepository = new UserRepositoryImpl();
-    this.jwtSecret = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
-    this.jwtExpiresIn = process.env.JWT_EXPIRES_IN || '24h';
+    this.jwtSecret = process.env.JWT_SECRET;
+    this.jwtExpiresIn = process.env.JWT_EXPIRES_IN;
     this.saltRounds = 12;
   }
 
