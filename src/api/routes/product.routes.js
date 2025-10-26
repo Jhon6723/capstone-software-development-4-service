@@ -1,6 +1,7 @@
 const express = require('express');
 const ProductController = require('../controllers/product.controller');
-
+const AuthMiddleware = require('../middlewares/auth.middleware');
+const authMiddleware = new AuthMiddleware();
 /**
  * Product Routes - Defines HTTP endpoints for product operations
  * Base path: /api/products
@@ -9,35 +10,51 @@ const ProductController = require('../controllers/product.controller');
 const router = express.Router();
 const productController = new ProductController();
 
+
 /**
  * @route POST /
  * @description Create a new product
- * @access Public
+ * @access Private
  */
-router.post('/', (req, res) => productController.createProduct(req, res));
+router.post(
+    '/',authMiddleware.authenticate,
+    authMiddleware.authorize(['seller','admin']),
+    (req, res) => productController.createProduct(req, res)
+)
 
 /**
  * @route GET /:id
  * @description Get product by ID
  * @param {string} id - Product ID
- * @access Public
+ * @access Private
  */
-router.get('/:id', (req, res) => productController.getProductById(req, res));
+router.get('/:id',authMiddleware.authenticate, (req, res) => productController.getProductById(req, res));
 
 /**
  * @route PUT /:id
  * @description Update product by ID
  * @param {string} id - Product ID
- * @access Public
+ * @access Private
  */
-router.put('/:id', (req, res) => productController.updateProduct(req, res));
+router.put(
+    '/:id',authMiddleware.authenticate,
+    authMiddleware.authorize(['seller','admin']),
+    (req, res) => productController.updateProduct(req, res)
+)
+
 
 /**
  * @route DELETE /:id
  * @description Delete product by ID
  * @param {string} id - Product ID
- * @access Public
+ * @access Private
  */
-router.delete('/:id', (req, res) => productController.deleteProduct(req, res));
+
+router.delete(
+    '/:id',authMiddleware.authenticate,
+    authMiddleware.authorize(['seller','admin']),
+    (req, res) => productController.deleteProduct(req, res)
+)
+
 
 module.exports = router;
