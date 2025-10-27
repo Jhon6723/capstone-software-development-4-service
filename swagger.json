@@ -43,17 +43,39 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIs..." },
-                    "userId": { "type": "string", "example": "64b2f9d1c2e1a3" }
+                    "user": { "$ref": "#/components/schemas/UserWithSellerRequest" },
+                    "token": { 
+                      "type": "string", 
+                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                      "description": "JWT authentication token"
+                    },
+                    "message": { 
+                      "type": "string", 
+                      "example": "Login successful" 
+                    }
                   }
                 }
               }
             }
           },
           "401": {
-            "description": "Invalid credentials",
+            "description": "Invalid credentials or account deactivated",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { 
+                      "type": "string", 
+                      "example": "Invalid email or password",
+                      "enum": [
+                        "Invalid email or password",
+                        "Account is deactivated"
+                      ]
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -67,7 +89,7 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/User" }
+              "schema": { "$ref": "#/components/schemas/UserRegistration" }
             }
           }
         },
@@ -76,14 +98,131 @@
             "description": "User registered successfully",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/User" }
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": { "$ref": "#/components/schemas/UserWithSellerRequest" },
+                    "token": { 
+                      "type": "string", 
+                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                      "description": "JWT authentication token"
+                    },
+                    "message": { 
+                      "type": "string", 
+                      "example": "User registered successfully" 
+                    }
+                  }
+                }
               }
             }
           },
           "400": {
-            "description": "Invalid input",
+            "description": "Invalid input or user already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { 
+                      "type": "string", 
+                      "example": "User with this email already exists",
+                      "enum": [
+                        "User with this email already exists",
+                        "Password must be at least 6 characters long",
+                        "Valid email is required",
+                        "First name is required",
+                        "Last name is required"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    
+    "/api/users/request-seller": {
+      "post": {
+        "summary": "Request seller status",
+        "description": "Allows a registered user to request seller status. Updates user's solicitaVendedor field to 'pending'.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Seller status request submitted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Seller status request submitted successfully" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/UserWithSellerRequest" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - User already seller or request pending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { 
+                      "type": "string", 
+                      "example": "User is already a seller",
+                      "enum": ["User is already a seller", "Seller request is already pending"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "User not found" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Internal server error" }
+                  }
+                }
+              }
             }
           }
         }
@@ -251,6 +390,34 @@
   },
   "components": {
     "schemas": {
+      "UserRegistration": {
+        "type": "object",
+        "properties": {
+          "email": { 
+            "type": "string", 
+            "format": "email",
+            "example": "juan.perez@example.com",
+            "description": "User's email address (must be unique)"
+          },
+          "password": { 
+            "type": "string", 
+            "minLength": 6,
+            "example": "P@ssw0rd123",
+            "description": "User's password (minimum 6 characters)"
+          },
+          "firstName": { 
+            "type": "string", 
+            "example": "Juan",
+            "description": "User's first name"
+          },
+          "lastName": { 
+            "type": "string", 
+            "example": "Pérez",
+            "description": "User's last name"
+          }
+        },
+        "required": ["email", "password", "firstName", "lastName"]
+      },
       "User": {
         "type": "object",
         "properties": {
@@ -260,6 +427,27 @@
           "role": { "type": "string", "example": "buyer" }
         },
         "required": ["name", "email"]
+      },
+      "UserWithSellerRequest": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string", "example": "64b2f9d1c2e1a3" },
+          "name": { "type": "string", "example": "Juan Pérez" },
+          "email": { "type": "string", "example": "juan@example.com" },
+          "role": { 
+            "type": "string", 
+            "enum": ["user", "admin", "seller"], 
+            "example": "user" 
+          },
+          "solicitaVendedor": { 
+            "type": "string", 
+            "enum": ["none", "pending", "approved", "rejected"], 
+            "example": "pending" 
+          },
+          "isActive": { "type": "boolean", "example": true },
+          "createdAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },
+          "updatedAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" }
+        }
       },
       "Product": {
         "type": "object",
@@ -305,6 +493,14 @@
           "message": { "type": "string", "example": "Resource not found" },
           "status": { "type": "integer", "example": 404 }
         }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT token for authentication. Format: Bearer <token>"
       }
     }
   }

@@ -24,6 +24,26 @@ class UserRepositoryImpl extends UserRepository {
   }
 
   /**
+   * Update user's seller request status
+   * @param {string} id - User ID
+   * @param {string} status - Seller request status
+   * @returns {Promise<Object>} Updated user
+   */
+  async updateSellerRequest(id, status) {
+    try {
+      const user = await User.findByIdAndUpdate(
+        id,
+        { requestSeller: status },
+        { new: true, runValidators: true }
+      ).select('-password');
+      
+      return user;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
    * Find user by email (without password)
    * @param {string} email - User email
    * @returns {Promise<Object|null>} User or null if not found

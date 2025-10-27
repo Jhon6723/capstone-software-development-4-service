@@ -22,6 +22,16 @@ class UserRepository {
   }
 
   /**
+   * Update user's seller request status
+   * @param {string} id - User ID   
+   * @param {string} status - New status ('pending', 'approved', 'rejected')
+   * @returns {Promise<Object>} Updated user
+   */
+  async requestSeller(id, status) {
+    throw new Error('Method not implemented');
+  }
+
+  /**
    * Find user by email including password (for authentication)
    * @param {string} email - User email
    * @returns {Promise<Object|null>} User with password or null if not found
