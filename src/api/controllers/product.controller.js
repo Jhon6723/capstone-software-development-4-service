@@ -46,6 +46,23 @@ class ProductController {
     };
 
     /**
+     * Search products by text query
+     * Query params: q (string), limit (number), skip (number)
+     */
+    async searchProducts(req, res) {
+        try {
+            const { q, limit, skip } = req.query;
+            const options = {};
+            if (limit) options.limit = parseInt(limit, 10);
+            if (skip) options.skip = parseInt(skip, 10);
+            const results = await this.productService.searchProducts(q, options);
+            res.status(200).json(results);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    };
+
+    /**
      * Updates an existing product
      * @param {Object} req - Express request object
      * @param {Object} res - Express response object

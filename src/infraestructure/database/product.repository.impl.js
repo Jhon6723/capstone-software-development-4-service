@@ -35,6 +35,29 @@ class ProductRepositoryImpl extends ProductRepository {
     };
 
     /**
+     * Search products using MongoDB text index
+     * @param {string} query - Text to search for
+     * @param {Object} [options] - Optional options like limit, skip, sort
+     * @returns {Promise<Array>} Array of matching products
+     */
+    async search(query, options = {}) {
+        try {
+            if (!query || typeof query !== 'string' || query.trim() === '') return [];
+            const { limit = 20, skip = 0, sort = { score: { $meta: 'textScore' } } } = options;
+            const results = await Product.find(
+                { $text: { $search: query } },
+                { score: { $meta: 'textScore' } }
+            )
+            .sort(sort)
+            .skip(parseInt(skip, 10))
+            .limit(parseInt(limit, 10));
+            return results;
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    /**
      * Updates an existing product
      * @param {string} id - Product ID to update
      * @param {Object} updateData - Data to update
