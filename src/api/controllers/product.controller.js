@@ -1,5 +1,5 @@
 const ProductService = require('../../app/services/product.service');
-
+const { idParamSchema, createProductSchema, updateProductSchema, formatErrors } = require('../../app/validators/product.validator');
 /**
  * Product Controller - Handles HTTP requests for product operations
  */
@@ -18,11 +18,16 @@ class ProductController {
      */
     async createProduct(req, res) {
         try {
-            const productData = req.body;
-            const newProduct = await this.productService.createProduct(productData);
-            res.status(201).json(newProduct);
+          const {error, value} = createProductSchema.validate(req.body);
+          if (error){
+            return res.status(400).json({success: false, errors: formatErrors(error)});
+          }
+
+          const productData = {...value, createdBy: req.user.id};
+          const newProduct = await this.productService.createProduct(productData);
+          return res.status(201).json(newProduct);
         } catch (error) {
-            res.status(500).json({ error: error.message });
+          return res.status(500).json({ error: error.message });
         };
     };
 
@@ -33,15 +38,19 @@ class ProductController {
      */
     async getProductById(req, res) {
         try {
+          const { error } = idParamSchema.validate(req.params);
+          if(error) {
+            return res.status(400).json({ success: false, errors: formatErrors(error)});
+          }  
             const { id } = req.params;
             const product = await this.productService.getProductById(id);
             if (product) {
-                res.status(200).json(product);
+            return res.status(200).json(product);
             } else {
-                res.status(404).json({ message: 'Product not found' });
+              return res.status(404).json({ message: 'Product not found' });
             }
         } catch (error) {
-            res.status(500).json({ error: error.message });
+          return res.status(500).json({ error: error.message });
         };
     };
 
@@ -69,16 +78,25 @@ class ProductController {
      */
     async updateProduct(req, res) {
         try {
+          const paramResult = idParamSchema.validate(req.params);
+          if (paramResult.error){
+            return res.status(400).json({success: false, errors: formatErrors(paramResult.error)});
+          }
+
+          const bodyResult = updateProductSchema.validate(req.body);
+          if (bodyResult.error) {
+            return res.status(400).json ({success: false, errors:formatErrors(bodyResult.error)});
+          }
             const { id } = req.params;
-            const updateData = req.body;
+            const updateData = bodyResult.value;
             const updatedProduct = await this.productService.updateProduct(id, updateData);
             if (updatedProduct) {
-                res.status(200).json(updatedProduct);
+             return res.status(200).json(updatedProduct);
             } else {
-                res.status(404).json({ message: 'Product not found' });
+             return res.status(404).json({ message: 'Product not found' });
             }
         } catch (error) {
-            res.status(500).json({ error: error.message });
+             return res.status(500).json({ error: error.message });
         };
     };
 
@@ -89,15 +107,19 @@ class ProductController {
      */
     async deleteProduct(req, res) {
         try {
+          const {error} = idParamSchema.validate(req.params);
+          if (error){
+            return res.status(400).json({success: false, errors: formatErrors(error) });
+          }
             const { id } = req.params;
             const deleted = await this.productService.deleteProduct(id);
             if (deleted) {
-                res.status(204).send();
+             return res.status(204).send();
             } else {
-                res.status(404).json({ message: 'Product not found' });
+             return res.status(404).json({ message: 'Product not found' });
             }
         } catch (error) {
-            res.status(500).json({ error: error.message });
+          return res.status(500).json({ error: error.message });
         };
     };
 };
