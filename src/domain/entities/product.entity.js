@@ -32,6 +32,8 @@ const productSchema = new mongoose.Schema({
     timestamps: true,
 });
 
-productSchema.index({ name: 1 });
+// Add a text index on name and description for efficient text search
+// This creates a compound text index covering both fields
+productSchema.index({ name: 'text', description: 'text' });
 
 module.exports = mongoose.model('Product', productSchema);
