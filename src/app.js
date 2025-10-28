@@ -20,9 +20,6 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 
-// Initialize database connection
-dbConfig.connect();
-
 // Ruta de prueba
 app.get('/', (req, res) => {
   res.json({ 
@@ -42,8 +39,24 @@ app.get('/health', (req, res) => {
   });
 });
 
-const PORT = process.env.PORT;
-app.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
-  console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);
-});
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+  const connected = await dbConfig.connect();
+
+  if (!connected) {
+    console.warn('⚠️ Starting server without MongoDB connection...');
+  }
+
+  app.listen(PORT, () => {
+    console.log(`Servidor corriendo en http://localhost:${PORT}`);
+    console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);
+  });
+}
+
+// Only start the server when this file is run directly (not when required by tests)
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
