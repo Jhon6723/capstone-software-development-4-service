@@ -23,6 +23,13 @@ router.post(
 )
 
 /**
+ * @route GET /search
+ * @description Search products by text query
+ * @access Public
+ */
+router.get('/search', (req, res) => productController.searchProducts(req, res));
+
+/**
  * @route GET /:id
  * @description Get product by ID
  * @param {string} id - Product ID

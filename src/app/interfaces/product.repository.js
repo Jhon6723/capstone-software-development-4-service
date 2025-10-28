@@ -52,6 +52,17 @@ class ProductRepository {
     async delete(id) {
         throw new Error('Method not implemented');
     }
+
+    /**
+     * Search products using a text query
+     * @param {string} query - Text to search for
+     * @param {Object} [options] - Optional options like limit, skip, sort
+     * @returns {Promise<Array>} Array of matching products
+     * @throws {Error} When search operation fails
+     */
+    async search(query, options) {
+        throw new Error('Method not implemented');
+    }
 }
 
 module.exports = ProductRepository;

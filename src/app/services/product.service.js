@@ -97,6 +97,21 @@ class ProductService {
             throw error;
         }
     };
+
+    /**
+     * Search products by a text query
+     * @param {string} query - Text query to search
+     * @param {Object} [options] - Optional pagination/sort options
+     * @returns {Promise<Array>} Array of matching products
+     */
+    async searchProducts(query, options = {}) {
+        try {
+            const results = await this.productRepository.search(query, options);
+            return results;
+        } catch (error) {
+            throw error;
+        }
+    };
 };
 
 module.exports = ProductService;
