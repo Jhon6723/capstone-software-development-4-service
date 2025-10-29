@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const UserRepositoryImpl = require('../../infraestructure/database/user.repository.impl');
+const FirebaseService = require('./firebase.service');
 
 /**
  * Authentication Service
@@ -9,6 +10,7 @@ const UserRepositoryImpl = require('../../infraestructure/database/user.reposito
 class AuthService {
   constructor() {
     this.userRepository = new UserRepositoryImpl();
+    this.FirebaseService = new FirebaseService();
     this.jwtSecret = process.env.JWT_SECRET;
     this.jwtExpiresIn = process.env.JWT_EXPIRES_IN;
     this.saltRounds = 12;
@@ -127,6 +129,19 @@ class AuthService {
       return jwt.verify(token, this.jwtSecret);
     } catch (error) {
       throw new Error('Invalid or expired token');
+    }
+  }
+
+  async loginWithFirebase(firebaseToken) {
+    try {
+      const decodedToken = await this.FirebaseService.verifyIdToken(firebaseToken);
+      const { uid, email, name, email_verified } = decodedToken;
+      if (!email_verified) {
+        throw new Error('Email not verified in Firebase');
+      }
+      
+    } catch (error) {
+      throw error;
     }
   }
 
