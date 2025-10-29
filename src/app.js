@@ -56,4 +56,9 @@ async function startServer() {
   });
 }
 
-startServer();
+// Only start the server when this file is run directly (not when required by tests)
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
