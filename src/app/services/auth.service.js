@@ -139,7 +139,17 @@ class AuthService {
       if (!email_verified) {
         throw new Error('Email not verified in Firebase');
       }
-      
+
+      let user = await this.userRepository.findByFirebaseUid(uid);
+      if (!user) {
+        const existingUser = await this.userRepository.findByEmail(email);
+        if (existingUser) {
+          user = await this.userRepository.linkFirebaseUid(existingUser._id, uid);
+        } else {
+          
+        }
+
+      }
     } catch (error) {
       throw error;
     }

@@ -13,6 +13,35 @@ class UserRepository {
   }
 
   /**
+   * Find user by Firebase UID
+   * @param {string} firebaseUid - Firebase UID
+   * @returns {Promise<Object|null>} User or null if not found
+   */
+  async findByFirebaseUid(firebaseUid) {
+    throw new Error('Method not implemented');
+  }
+
+  /**
+   * Link Firebase UID to existing user
+   * @param {string} userId - User ID
+   * @param {string} firebaseUid - Firebase UID
+   * @returns {Promise<Object>} Updated user
+   */
+  async linkFirebaseUid(userId, firebaseUid) {
+    throw new Error('Method not implemented');
+  }
+
+  /**
+   * Update user role
+   * @param {string} id - User ID
+   * @param {string} role - New role
+   * @returns {Promise<Object>} Updated user
+   */
+  async updateRole(id, role) {
+    throw new Error('Method not implemented');
+  }
+
+  /**
    * Find user by email
    * @param {string} email - User email
    * @returns {Promise<Object|null>} User or null if not found

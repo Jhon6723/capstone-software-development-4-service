@@ -24,6 +24,29 @@ class UserRepositoryImpl extends UserRepository {
   }
 
   /**
+   * @param {string} id - User ID
+   * @param {string} role - New role
+   * @returns {Promise<Object>} Updated user
+   */
+  async updateRole(id, role) {
+    try {
+      const user = await User.findByIdAndUpdate(
+        id,
+        { role },
+        { new: true, runValidators: true }
+      ).select('-password');
+      
+      if (!user) {
+        throw new Error('User not found');
+      }
+      
+      return user;
+    } catch (error) {
+      throw new Error(`Error updating user role: ${error.message}`);
+    }
+  }
+
+  /**
    * Update user's seller request status
    * @param {string} id - User ID
    * @param {string} status - Seller request status
@@ -40,6 +63,46 @@ class UserRepositoryImpl extends UserRepository {
       return user;
     } catch (error) {
       throw error;
+    }
+  }
+
+  /**
+   * @param {string} firebaseUid - Firebase UID
+   * @returns {Promise<Object|null>} User or null if not found
+   */
+  async findByFirebaseUid(firebaseUid) {
+    try {
+      const user = await User.findOne({ firebaseUid }).select('-password');
+      return user;
+    } catch (error) {
+      throw new Error(`Error finding user by Firebase UID: ${error.message}`);
+    }
+  }
+
+  /**
+   * @param {string} userId - MongoDB user ID
+   * @param {string} firebaseUid - Firebase UID
+   * @returns {Promise<Object>} Updated user
+   */
+  
+  async linkFirebaseUid(userId, firebaseUid) {
+    try {
+      const user = await User.findByIdAndUpdate(
+        userId,
+        { firebaseUid },
+        { new: true, runValidators: true }
+      ).select('-password');
+      
+      if (!user) {
+        throw new Error('User not found');
+      }
+      
+      return user;
+    } catch (error) {
+      if (error.code === 11000) {
+        throw new Error('Firebase UID already linked to another user');
+      }
+      throw new Error(`Error linking Firebase UID: ${error.message}`);
     }
   }
 
