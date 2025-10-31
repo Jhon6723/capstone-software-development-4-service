@@ -29,11 +29,7 @@ class AuthMiddleware {
 
       const token = authHeader.substring(7); // Remove 'Bearer ' prefix
 
-      // Verify token
-      const decoded = this.authService.verifyToken(token);
-
-      // Get user from database (to ensure user still exists and is active)
-      const user = await this.userRepository.findById(decoded.id);
+      const {user, source} = await this.authService.verifyAnyToken(token);
       
       if (!user) {
         return res.status(401).json({
@@ -52,6 +48,7 @@ class AuthMiddleware {
       // Attach user to request object
       req.user = user;
       req.token = token;
+      req.source = source;
 
       next();
     } catch (error) {
@@ -79,13 +76,15 @@ class AuthMiddleware {
           });
         }
 
-        // Check if specific roles are required
-        if (allowedRoles.length === 0) {
-          return next(); // No specific roles required
-        }
-
-        // Check if user has required role
-        if (!allowedRoles.includes(req.user.role)) {
+        // For admin routes, ensure strict role checking
+        if (allowedRoles.includes('admin')) {
+          if (req.user.role !== 'admin') {
+            return res.status(403).json({
+              success: false,
+              message: 'Access denied. Admin privileges required.'
+            });
+          }
+        } else if (allowedRoles.length > 0 && !allowedRoles.includes(req.user.role)) {
           return res.status(403).json({
             success: false,
             message: 'Access denied. Insufficient permissions.'
@@ -105,34 +104,10 @@ class AuthMiddleware {
   };
 
   /**
-   * Optional authentication middleware
-   * Attaches user if token is provided but doesn't require it
+   * Admin-only middleware - strict admin role checking
    */
-  optionalAuth = async (req, res, next) => {
-    try {
-      const authHeader = req.headers.authorization;
-      
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        const token = authHeader.substring(7);
-        
-        try {
-          const decoded = this.authService.verifyToken(token);
-          const user = await this.userRepository.findById(decoded.id);
-          
-          if (user && user.isActive) {
-            req.user = user;
-            req.token = token;
-          }
-        } catch (error) {
-          // Silently ignore token errors for optional auth
-        }
-      }
-
-      next();
-    } catch (error) {
-      // Continue without authentication for optional auth
-      next();
-    }
+  adminOnly = (req, res, next) => {
+    return this.authorize(['admin'])(req, res, next);
   };
 }
 
