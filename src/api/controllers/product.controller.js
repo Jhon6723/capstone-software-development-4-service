@@ -71,6 +71,25 @@ class ProductController {
         }
     };
 
+    async listProducts(req,res) {
+      try {
+        const {sortBy, order, limit, skip} = req.query;
+
+        const options = {};
+        if (limit) options.limit = parseInt(limit, 10);
+        if (skip) options.skip = parseInt (skip,10);
+        if (sortBy){
+          const sortOrder = order === 'asc'? 1: -1;
+          options.sort = { [sortBy]: sortOrder};
+        }
+
+        const results = await this.productService.listProducts(options);
+        res.status(200).json(results);
+      } catch (error){
+        res.status(500).json({ error: error.message });
+      }
+    }
+
     /**
      * Updates an existing product
      * @param {Object} req - Express request object
