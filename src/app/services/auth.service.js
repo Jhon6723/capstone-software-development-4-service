@@ -124,10 +124,11 @@ class AuthService {
    * @param {string} token - JWT token
    * @returns {Object} Decoded token payload
    */
-  async verifyToken(token) {
+    verifyToken(token) {
     try {
       return jwt.verify(token, this.jwtSecret);
     } catch (error) {
+      console.log(token)
       throw new Error('Invalid JWT token');
     }
   }

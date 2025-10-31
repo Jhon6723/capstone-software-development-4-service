@@ -12,7 +12,8 @@ app.use(express.json());
 // Import routes
 const authRoutes = require('./api/routes/auth.routes');
 const productRoutes = require('./api/routes/product.routes');
-const userRouter = require('./api/routes/user.routes');
+const userRoutes = require('./api/routes/user.routes');
+const adminRoutes = require('./api/routes/admin.routes');
 
 // Configurar Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
@@ -20,7 +21,8 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 // Use routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
-app.use('/api/users', userRouter);
+app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Ruta de prueba
 app.get('/', (req, res) => {

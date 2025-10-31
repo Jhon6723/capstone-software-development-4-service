@@ -142,6 +142,216 @@
         }
       }
     },
+    "/api/auth/firebase-login": {
+      "post": {
+        "summary": "Firebase login",
+        "description": "Authenticate a user with Firebase ID token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firebaseToken": { 
+                    "type": "string", 
+                    "example": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "description": "Firebase ID token"
+                  }
+                },
+                "required": ["firebaseToken"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Firebase login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Firebase login successful" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/UserWithSellerRequest" },
+                        "token": { 
+                          "type": "string", 
+                          "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                          "description": "JWT authentication token"
+                        },
+                        "firebaseToken": {
+                          "type": "string", 
+                          "example": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+                          "description": "Original Firebase token"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Firebase token or email not verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { 
+                      "type": "string", 
+                      "example": "Invalid Firebase token",
+                      "enum": [
+                        "Invalid Firebase token",
+                        "Email not verified in Firebase",
+                        "Account is deactivated"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing Firebase token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Firebase token is required" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/profile": {
+      "get": {
+        "summary": "Get current user profile",
+        "description": "Retrieve the authenticated user's profile information.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User profile retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Profile retrieved successfully" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/UserWithSellerRequest" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { 
+                      "type": "string", 
+                      "example": "Access denied. Invalid token.",
+                      "enum": [
+                        "Access denied. No token provided or invalid format.",
+                        "Access denied. Invalid token.",
+                        "Access denied. User not found.",
+                        "Access denied. Account is deactivated."
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "Logout user",
+        "description": "Logout the authenticated user (primarily for client-side token removal).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User logged out successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Logout successful" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { 
+                      "type": "string", 
+                      "example": "Access denied. Invalid token.",
+                      "enum": [
+                        "Access denied. No token provided or invalid format.",
+                        "Access denied. Invalid token.",
+                        "Access denied. User not found.",
+                        "Access denied. Account is deactivated."
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
     
     "/api/users/request-seller": {
       "post": {
@@ -386,6 +596,367 @@
           }
         }
       }
+    },
+
+    "/api/admin/users": {
+      "get": {
+        "summary": "Get all users (Admin only)",
+        "description": "Retrieve all users from the system. Only accessible by administrators.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Users retrieved successfully" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "users": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/UserWithSellerRequest" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Admin privileges required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Access denied. Admin privileges required." }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/admin/users/{id}/role": {
+      "put": {
+        "summary": "Update user role (Admin only)",
+        "description": "Update a user's role. Only accessible by administrators.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "User ID",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": ["user", "admin", "seller"],
+                    "example": "seller",
+                    "description": "New role for the user"
+                  }
+                },
+                "required": ["role"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User role updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "User role updated to seller successfully" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/UserWithSellerRequest" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid role or missing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid role. Must be: user, admin, or seller",
+                      "enum": [
+                        "Role is required",
+                        "Invalid role. Must be: user, admin, or seller",
+                        "User not found"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Admin privileges required or self-demotion attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": {
+                      "type": "string",
+                      "example": "Only administrators can update user roles",
+                      "enum": [
+                        "Only administrators can update user roles",
+                        "Administrators cannot change their own role"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/admin/seller-requests": {
+      "get": {
+        "summary": "Get pending seller requests (Admin only)",
+        "description": "Retrieve all pending seller requests. Only accessible by administrators.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Seller requests retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Seller requests retrieved successfully" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "requests": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/UserWithSellerRequest" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Admin privileges required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Only administrators can view seller requests" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/admin/seller-requests/{id}": {
+      "put": {
+        "summary": "Process seller request (Admin only)",
+        "description": "Approve or reject a seller request. Only accessible by administrators.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "User ID with pending seller request",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": ["approve", "reject"],
+                    "example": "approve",
+                    "description": "Action to take on the seller request"
+                  }
+                },
+                "required": ["action"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Seller request processed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": {
+                      "type": "string",
+                      "example": "Seller request approved successfully",
+                      "enum": [
+                        "Seller request approved successfully",
+                        "Seller request rejected"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/UserWithSellerRequest" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid action or no pending request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid action. Must be approve or reject",
+                      "enum": [
+                        "Action is required (approve or reject)",
+                        "Invalid action. Must be approve or reject",
+                        "User not found",
+                        "User does not have a pending seller request"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Admin privileges required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Only administrators can process seller requests" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -432,17 +1003,24 @@
         "type": "object",
         "properties": {
           "_id": { "type": "string", "example": "64b2f9d1c2e1a3" },
-          "name": { "type": "string", "example": "Juan Pérez" },
+          "firstName": { "type": "string", "example": "Juan" },
+          "lastName": { "type": "string", "example": "Pérez" },
           "email": { "type": "string", "example": "juan@example.com" },
           "role": { 
             "type": "string", 
             "enum": ["user", "admin", "seller"], 
             "example": "user" 
           },
-          "solicitaVendedor": { 
+          "requestSeller": { 
             "type": "string", 
             "enum": ["none", "pending", "approved", "rejected"], 
-            "example": "pending" 
+            "example": "pending",
+            "description": "Status of seller request"
+          },
+          "firebaseUid": { 
+            "type": "string", 
+            "example": "firebase123abc",
+            "description": "Firebase UID if user uses Firebase authentication"
           },
           "isActive": { "type": "boolean", "example": true },
           "createdAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },

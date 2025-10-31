@@ -101,6 +101,41 @@ class AuthController {
   }
 
   /**
+   * Login with Firebase
+   * POST /api/auth/login/firebase
+   */
+  async loginWithFirebase(req, res) {
+    try {
+      const {firebaseToken} = req.body;
+
+      if (!firebaseToken) {
+        return res.status(400).json({
+          success: false,
+          message: 'Firebase token is required'
+        });
+      }
+
+      const result = await this.authService.loginWithFirebase(firebaseToken);
+
+      res.status(200).json({
+        success: true,
+        message: result.message,
+        data: {
+          user: result.user,
+          token: result.token
+        }
+      });
+    } catch (error) {
+      console.error('Firebase login error:', error.message);
+
+      res.status(401).json({
+        success: false,
+        message: error.message
+      });
+    }
+  }
+  
+  /**
    * Get current user profile
    * GET /api/auth/profile
    */
