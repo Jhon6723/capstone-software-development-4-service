@@ -28,6 +28,7 @@ router.post(
  * @access Public
  */
 router.get('/search', (req, res) => productController.searchProducts(req, res));
+router.get('/',(req,res)=> productController.listProducts(req, res));
 
 /**
  * @route GET /:id

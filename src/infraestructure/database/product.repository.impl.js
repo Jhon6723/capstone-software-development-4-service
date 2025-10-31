@@ -98,6 +98,19 @@ class ProductRepositoryImpl extends ProductRepository {
             throw error;    
         }
     };
+
+    async findAll(options= {}) {
+        try{
+            const {sort = {createdAt: -1}, limit = 24, skip =0 } = options;
+            const results = await Product.find({isActive: true})
+            .sort(sort)
+            .skip(parseInt(skip,10))
+            .limit(parseInt(limit, 10));
+            return results;
+        }catch (error){
+            throw error;
+        }
+    }
 };
 
 module.exports = ProductRepositoryImpl;

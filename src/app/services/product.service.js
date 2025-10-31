@@ -112,6 +112,15 @@ class ProductService {
             throw error;
         }
     };
+
+    async listProducts(options = {}){
+        try {
+            const results = await this.productRepository.findAll(options);
+            return results;
+        }catch (error) {
+            throw error;
+        }
+    }
 };
 
 module.exports = ProductService;
