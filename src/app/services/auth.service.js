@@ -140,7 +140,6 @@ class AuthService {
    */
   async verifyAnyToken(token) {
     try {
-      // Try JWT first
       try {
         const decoded = this.verifyToken(token);
         const user = await this.userRepository.findById(decoded.id);
@@ -201,9 +200,9 @@ class AuthService {
             role: 'user'
           });
         }
-      } // ← This closing bracket was missing!
+      } 
 
-      // Now this code runs for ALL users (existing and new)
+
       if (!user.isActive) {
         throw new Error('Account is deactivated');
       }
