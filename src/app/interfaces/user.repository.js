@@ -79,6 +79,14 @@ class UserRepository {
   }
 
   /**
+   * Find all users (without passwords)
+   * @returns {Promise<Array>} List of users
+   */
+  async findAll() {
+    throw new Error('Method not implemented');
+  }
+
+  /**
    * Update user
    * @param {string} id - User ID
    * @param {Object} updateData - Data to update

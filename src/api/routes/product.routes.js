@@ -22,6 +22,12 @@ router.post(
     (req, res) => productController.createProduct(req, res)
 )
 
+/** * @route GET /
+ * @description Get all products
+ * @access Public
+ */
+router.get('/', (req, res) => productController.getAllProducts(req, res));
+
 /**
  * @route GET /search
  * @description Search products by text query

@@ -32,6 +32,20 @@ class ProductController {
     };
 
     /**
+     * Retrieves all products
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     */
+    async getAllProducts(req, res) {
+        try {
+            const products = await this.productService.getAllProducts();
+            return res.status(200).json(products);
+        } catch (error) {
+            return res.status(500).json({ error: error.message });
+        }
+    };
+
+    /**
      * Retrieves a product by ID
      * @param {Object} req - Express request object
      * @param {Object} res - Express response object

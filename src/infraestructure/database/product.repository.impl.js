@@ -21,6 +21,19 @@ class ProductRepositoryImpl extends ProductRepository {
     };
 
     /**
+     * Retrieves all products from the database
+     * @returns {Promise<Array>} Array of all products
+     */
+    async getAllProducts() {
+        try {
+            const products = await Product.find({});
+            return products;
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    /**
      * Finds a product by its ID
      * @param {string} id - Product ID to search for
      * @returns {Promise<Object|null>} Product object if found, null otherwise

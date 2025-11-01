@@ -149,6 +149,19 @@ class UserRepositoryImpl extends UserRepository {
   }
 
   /**
+   * Find all users (without passwords)
+   * @returns {Promise<Array>} List of users
+   */
+  async findAll() {
+    try {
+      const users = await User.find().select('-password');
+      return users;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
    * Update user
    * @param {string} id - User ID
    * @param {Object} updateData - Data to update

@@ -41,6 +41,20 @@ class ProductService {
     };
 
     /**
+     * Retrieves all products
+     * @returns {Promise<Array>} Array of all products
+     * @throws {Error} When retrieval operation fails
+     */
+    async getAllProducts() {
+        try {
+            const products = await this.productRepository.getAllProducts();
+            return products;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
      * Retrieves a product by its ID
      * @param {string} id - Product ID to search for
      * @returns {Promise<Object|null>} Product object if found, null otherwise

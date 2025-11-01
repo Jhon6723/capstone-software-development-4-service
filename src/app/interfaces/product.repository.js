@@ -44,6 +44,15 @@ class ProductRepository {
     }
 
     /**
+     * Retrieves all products from the database
+     * @returns {Promise<Array>} Array of all products
+     * @throws {Error} When retrieval operation fails
+     */
+    async getAllProducts() {
+        throw new Error('Method not implemented');
+    }
+
+    /**
      * Deletes a product by its ID (soft delete by setting isActive to false)
      * @param {string} id - Product ID to delete
      * @returns {Promise<boolean>} True if product was deleted, false if not found
