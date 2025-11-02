@@ -440,9 +440,37 @@
     },
     
     "/api/products": {
+      "get": {
+        "summary": "Get all products",
+        "description": "Retrieve all products from the database",
+        "responses": {
+          "200": {
+            "description": "Products retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Product" }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      },
       "post": {
         "summary": "Create a new product",
         "description": "Create a new product in the database",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -470,10 +498,64 @@
       }
     },
 
+    "/api/products/search": {
+      "get": {
+        "summary": "Search products",
+        "description": "Search products by text query",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of results",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "description": "Number of results to skip",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Product" }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+    
     "/api/products/{id}": {
       "get": {
         "summary": "Get product by ID",
         "description": "Retrieve a specific product by its ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           { 
             "name": "id", 
@@ -514,6 +596,11 @@
       "put": {
         "summary": "Update product by ID",
         "description": "Update an existing product",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           { 
             "name": "id", 
@@ -562,6 +649,11 @@
       "delete": {
         "summary": "Delete product by ID",
         "description": "Delete a product from the database",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           { 
             "name": "id", 

@@ -1,14 +1,14 @@
 const express = require('express');
 const ProductController = require('../controllers/product.controller');
 const AuthMiddleware = require('../middlewares/auth.middleware');
-const authMiddleware = new AuthMiddleware();
+
 /**
  * Product Routes - Defines HTTP endpoints for product operations
  * Base path: /api/products
  */
-
 const router = express.Router();
 const productController = new ProductController();
+const authMiddleware = new AuthMiddleware();
 
 
 /**
@@ -17,8 +17,8 @@ const productController = new ProductController();
  * @access Private
  */
 router.post(
-    '/',authMiddleware.authenticate,
-    authMiddleware.authorize(['seller','admin']),
+    '/', authMiddleware.authenticate,
+    authMiddleware.authorize(['seller', 'admin']),
     (req, res) => productController.createProduct(req, res)
 )
 

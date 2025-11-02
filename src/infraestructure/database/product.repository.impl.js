@@ -48,6 +48,22 @@ class ProductRepositoryImpl extends ProductRepository {
     };
 
     /**
+     * Finds a product by its name and creator
+     * @param {string} name - Product name to search for
+     * @param {string} createdBy - User ID of the product creator
+     * @returns {Promise<Object|null>} Product object if found, null otherwise
+     * @throws {Error} When database query fails
+     */
+    async findByNameAndCreator(name, createdBy) {
+        try {
+            const product = await Product.findOne({ name, createdBy });
+            return product;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
      * Search products using MongoDB text index
      * @param {string} query - Text to search for
      * @param {Object} [options] - Optional options like limit, skip, sort

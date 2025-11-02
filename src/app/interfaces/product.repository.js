@@ -72,6 +72,17 @@ class ProductRepository {
     async search(query, options) {
         throw new Error('Method not implemented');
     }
+
+    /**
+     * Finds a product by its name and creator
+     * @param {string} name - Product name
+     * @param {string} createdBy - User ID of the product creator
+     * @returns {Promise<Object|null>} Product object if found, null otherwise
+     * @throws {Error} When database query fails
+     */
+    async findByNameAndCreator(name, createdBy) {
+        throw new Error('Method not implemented');
+    }
 }
 
 module.exports = ProductRepository;

@@ -28,7 +28,10 @@ class FirebaseService {
     async verifyIdToken(idToken) {
         try {
             const decodedToken = await this.auth.verifyIdToken(idToken);
-            return decodedToken;
+            return {
+              success: true,
+              token: decodedToken
+            };
         } catch (error) {
             console.error("Error verifying ID token:", error);
             throw new Error("Unauthorized");
@@ -46,7 +49,10 @@ class FirebaseService {
   async getUser(uid) {
     try {
       const userRecord = await this.auth.getUser(uid);
-      return userRecord;
+      return {
+        success: true,
+        data: userRecord
+      };
     } catch (error) {
       throw new Error(`Firebase user not found: ${error.message}`);
     }

@@ -26,6 +26,13 @@ class ProductService {
     async createProduct(productData) {
         try {
             const { name, description, price, stock, createdBy, isActive } = productData;
+            const existingProduct = await this.productRepository.findByNameAndCreator(name, createdBy);
+            if (existingProduct) {
+                return {
+                    success: false,
+                    message: 'Product with the same name already exists for this user.'
+                };
+            }
             const newProduct = await this.productRepository.create({
                 name,
                 description,
@@ -34,7 +41,10 @@ class ProductService {
                 createdBy,
                 isActive
             });
-            return newProduct;
+            return {
+                success: true,
+                data: newProduct
+            };
         } catch (error) {
             throw error;
         }

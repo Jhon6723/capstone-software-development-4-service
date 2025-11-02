@@ -25,6 +25,9 @@ class ProductController {
 
           const productData = {...value, createdBy: req.user.id};
           const newProduct = await this.productService.createProduct(productData);
+          if (!newProduct.success){
+            return res.status(409).json({ success: false, message: newProduct.message });
+          }
           return res.status(201).json(newProduct);
         } catch (error) {
           return res.status(500).json({ error: error.message });

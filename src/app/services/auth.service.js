@@ -28,12 +28,18 @@ class AuthService {
       // Check if user already exists
       const existingUser = await this.userRepository.findByEmail(email);
       if (existingUser) {
-        throw new Error('User with this email already exists');
+        return {
+          success: false,
+          message: 'Email is already registered'
+        };
       }
 
       // Validate password strength
       if (password.length < 6) {
-        throw new Error('Password must be at least 6 characters long');
+        return {
+          success: false,
+          message: 'Password must be at least 6 characters long'
+        };
       }
 
       // Hash password
@@ -51,6 +57,7 @@ class AuthService {
       const token = this.generateToken(newUser);
 
       return {
+        success: true,
         user: newUser,
         token,
         message: 'User registered successfully'
@@ -72,18 +79,27 @@ class AuthService {
       // Find user with password
       const user = await this.userRepository.findByEmailWithPassword(email);
       if (!user) {
-        throw new Error('Invalid email or password');
+        return {
+          success: false,
+          message: 'Invalid email or password'
+        };
       }
 
       // Check if user is active
       if (!user.isActive) {
-        throw new Error('Account is deactivated');
+        return {
+          success: false,
+          message: 'Account is deactivated'
+        };
       }
 
       // Verify password
       const isPasswordValid = await bcrypt.compare(password, user.password);
       if (!isPasswordValid) {
-        throw new Error('Invalid email or password');
+        return {
+          success: false,
+          message: 'Invalid email or password'
+        };
       }
 
       // Convert to JSON to remove password
@@ -93,6 +109,7 @@ class AuthService {
       const token = this.generateToken(userWithoutPassword);
 
       return {
+        success: true,
         user: userWithoutPassword,
         token,
         message: 'Login successful'
@@ -145,10 +162,13 @@ class AuthService {
         const user = await this.userRepository.findById(decoded.id);
         
         if (!user) {
-          throw new Error('User not found');
+          return {
+            success: false,
+            message: 'Access denied. User not found.'
+          };
         }
-        
-        return { user, source: 'jwt' };
+
+        return { success: true, user, source: 'jwt' };
       } catch (jwtError) {
         try {
           const decodedFirebaseToken = await this.firebaseService.verifyIdToken(token);
@@ -180,7 +200,10 @@ class AuthService {
       const { user_id: uid, email, name, email_verified } = decodedToken;
       
       if (!email_verified) {
-        throw new Error('Email not verified in Firebase');
+        return {
+          success: false,
+          message: 'Email not verified in Firebase'
+        };  
       }
 
       let user = await this.userRepository.findByFirebaseUid(uid);
@@ -204,7 +227,10 @@ class AuthService {
 
 
       if (!user.isActive) {
-        throw new Error('Account is deactivated');
+        return {
+          success: false,
+          message: 'Account is deactivated'
+        };
       }
 
       await this.firebaseService.setCustomUserClaims(uid, {
@@ -215,6 +241,7 @@ class AuthService {
       const token = this.generateToken(user);
 
       return {
+        success: true,
         user,
         token,
         firebaseToken,
@@ -235,15 +262,24 @@ class AuthService {
     try {
       const adminUser = await this.userRepository.findById(adminUserId);
       if (!adminUser) {
-        throw new Error('Admin user not found');
+        return {
+          success: false,
+          message: 'Admin user not found'
+        };
       }
 
       if (adminUser.role !== 'admin') {
-        throw new Error('Only administrators can view all users');
+        return {
+          success: false,
+          message: 'Only administrators can view all users'
+        };
       }
 
       const users = await this.userRepository.findAll();
-      return users;
+      return {
+        success: true,
+        data: users
+      };
     } catch (error) {
       throw error;
     }
@@ -290,25 +326,37 @@ class AuthService {
     try {
       // Validate admin permissions
       if (adminUser.role !== 'admin') {
-        throw new Error('Only administrators can update user roles');
+        return {
+          success: false,
+          message: 'Only administrators can update user roles'
+        }
       }
 
       // Validate new role
       const validRoles = ['user', 'admin', 'seller'];
       if (!validRoles.includes(newRole)) {
-        throw new Error('Invalid role. Must be: user, admin, or seller');
+        return {
+          success: false,
+          message: 'Invalid role. Must be: user, admin, or seller'
+        };
       }
 
       // Prevent admin from demoting themselves
       if (userId === adminUser._id.toString() && newRole !== 'admin') {
-        throw new Error('Administrators cannot change their own role');
+        return {
+          success: false,
+          message: 'Administrators cannot change their own role'
+        };
       }
 
       // Update role in MongoDB
       const updatedUser = await this.userRepository.updateRole(userId, newRole);
       
       if (!updatedUser) {
-        throw new Error('User not found');
+        return {
+          success: false,
+          message: 'User not found'
+        };
       }
 
       // Sync role to Firebase if user has Firebase UID
@@ -320,6 +368,7 @@ class AuthService {
       }
 
       return {
+        success: true,
         user: updatedUser,
         message: `User role updated to ${newRole} successfully`
       };
