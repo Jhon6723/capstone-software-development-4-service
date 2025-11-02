@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('../swagger.json'); 
 const dbConfig = require('./infraestructure/db.config');
@@ -8,6 +9,9 @@ const app = express();
 
 // Middleware para JSON
 app.use(express.json());
+
+// Enable CORS
+app.use(cors());
 
 // Import routes
 const authRoutes = require('./api/routes/auth.routes');
