@@ -26,6 +26,13 @@ class ProductService {
     async createProduct(productData) {
         try {
             const { name, description, price, stock, createdBy, isActive } = productData;
+            const existingProduct = await this.productRepository.findByNameAndCreator(name, createdBy);
+            if (existingProduct) {
+                return {
+                    success: false,
+                    message: 'Product with the same name already exists for this user.'
+                };
+            }
             const newProduct = await this.productRepository.create({
                 name,
                 description,
@@ -34,11 +41,28 @@ class ProductService {
                 createdBy,
                 isActive
             });
-            return newProduct;
+            return {
+                success: true,
+                data: newProduct
+            };
         } catch (error) {
             throw error;
         }
     };
+
+    /**
+     * Retrieves all products
+     * @returns {Promise<Array>} Array of all products
+     * @throws {Error} When retrieval operation fails
+     */
+    async getAllProducts() {
+        try {
+            const products = await this.productRepository.getAllProducts();
+            return products;
+        } catch (error) {
+            throw error;
+        }
+    }
 
     /**
      * Retrieves a product by its ID

@@ -11,8 +11,16 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
+    required: function() {
+      return !this.firebaseUid;
+    },
     minlength: [6, 'Password must be at least 6 characters long']
+  },
+  firebaseUid: {
+    type: String,
+    unique: true,
+    sparse: true, // Allows multiple null values but unique non-null values
+    index: true
   },
   requestSeller: {
     type: String,

@@ -25,10 +25,27 @@ class ProductController {
 
           const productData = {...value, createdBy: req.user.id};
           const newProduct = await this.productService.createProduct(productData);
+          if (!newProduct.success){
+            return res.status(409).json({ success: false, message: newProduct.message });
+          }
           return res.status(201).json(newProduct);
         } catch (error) {
           return res.status(500).json({ error: error.message });
         };
+    };
+
+    /**
+     * Retrieves all products
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     */
+    async getAllProducts(req, res) {
+        try {
+            const products = await this.productService.getAllProducts();
+            return res.status(200).json(products);
+        } catch (error) {
+            return res.status(500).json({ error: error.message });
+        }
     };
 
     /**

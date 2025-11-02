@@ -21,6 +21,19 @@ class ProductRepositoryImpl extends ProductRepository {
     };
 
     /**
+     * Retrieves all products from the database
+     * @returns {Promise<Array>} Array of all products
+     */
+    async getAllProducts() {
+        try {
+            const products = await Product.find({});
+            return products;
+        } catch (error) {
+            throw error;
+        }
+    };
+
+    /**
      * Finds a product by its ID
      * @param {string} id - Product ID to search for
      * @returns {Promise<Object|null>} Product object if found, null otherwise
@@ -33,6 +46,22 @@ class ProductRepositoryImpl extends ProductRepository {
             throw error;
         }
     };
+
+    /**
+     * Finds a product by its name and creator
+     * @param {string} name - Product name to search for
+     * @param {string} createdBy - User ID of the product creator
+     * @returns {Promise<Object|null>} Product object if found, null otherwise
+     * @throws {Error} When database query fails
+     */
+    async findByNameAndCreator(name, createdBy) {
+        try {
+            const product = await Product.findOne({ name, createdBy });
+            return product;
+        } catch (error) {
+            throw error;
+        }
+    }
 
     /**
      * Search products using MongoDB text index

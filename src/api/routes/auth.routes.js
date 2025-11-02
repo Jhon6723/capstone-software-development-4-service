@@ -27,6 +27,16 @@ router.post('/login', (req, res) => {
 });
 
 /**
+ * @route   POST /api/auth/firebase-login
+ * @desc    Login with Firebase token
+ * @access  Public
+ * @body    { firebaseToken }
+ */
+router.post('/firebase-login', (req, res) => {
+  authController.loginWithFirebase(req, res);
+});
+
+/**
  * @route   GET /api/auth/profile
  * @desc    Get current user profile
  * @access  Private

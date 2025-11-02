@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const UserRepositoryImpl = require('../../infraestructure/database/user.repository.impl');
+const FirebaseService = require('./firebase.service');
 
 /**
  * Authentication Service
@@ -9,6 +10,7 @@ const UserRepositoryImpl = require('../../infraestructure/database/user.reposito
 class AuthService {
   constructor() {
     this.userRepository = new UserRepositoryImpl();
+    this.firebaseService = new FirebaseService();
     this.jwtSecret = process.env.JWT_SECRET;
     this.jwtExpiresIn = process.env.JWT_EXPIRES_IN;
     this.saltRounds = 12;
@@ -26,12 +28,18 @@ class AuthService {
       // Check if user already exists
       const existingUser = await this.userRepository.findByEmail(email);
       if (existingUser) {
-        throw new Error('User with this email already exists');
+        return {
+          success: false,
+          message: 'Email is already registered'
+        };
       }
 
       // Validate password strength
       if (password.length < 6) {
-        throw new Error('Password must be at least 6 characters long');
+        return {
+          success: false,
+          message: 'Password must be at least 6 characters long'
+        };
       }
 
       // Hash password
@@ -49,6 +57,7 @@ class AuthService {
       const token = this.generateToken(newUser);
 
       return {
+        success: true,
         user: newUser,
         token,
         message: 'User registered successfully'
@@ -70,18 +79,27 @@ class AuthService {
       // Find user with password
       const user = await this.userRepository.findByEmailWithPassword(email);
       if (!user) {
-        throw new Error('Invalid email or password');
+        return {
+          success: false,
+          message: 'Invalid email or password'
+        };
       }
 
       // Check if user is active
       if (!user.isActive) {
-        throw new Error('Account is deactivated');
+        return {
+          success: false,
+          message: 'Account is deactivated'
+        };
       }
 
       // Verify password
       const isPasswordValid = await bcrypt.compare(password, user.password);
       if (!isPasswordValid) {
-        throw new Error('Invalid email or password');
+        return {
+          success: false,
+          message: 'Invalid email or password'
+        };
       }
 
       // Convert to JSON to remove password
@@ -91,6 +109,7 @@ class AuthService {
       const token = this.generateToken(userWithoutPassword);
 
       return {
+        success: true,
         user: userWithoutPassword,
         token,
         message: 'Login successful'
@@ -122,11 +141,147 @@ class AuthService {
    * @param {string} token - JWT token
    * @returns {Object} Decoded token payload
    */
-  verifyToken(token) {
+    verifyToken(token) {
     try {
       return jwt.verify(token, this.jwtSecret);
     } catch (error) {
-      throw new Error('Invalid or expired token');
+      console.log(token)
+      throw new Error('Invalid JWT token');
+    }
+  }
+
+  /**
+   * Verify any token (JWT or Firebase) - this is what you want
+   * @param {string} token - JWT or Firebase token
+   * @returns {Promise<Object>} User and token source
+   */
+  async verifyAnyToken(token) {
+    try {
+      try {
+        const decoded = this.verifyToken(token);
+        const user = await this.userRepository.findById(decoded.id);
+        
+        if (!user) {
+          return {
+            success: false,
+            message: 'Access denied. User not found.'
+          };
+        }
+
+        return { success: true, user, source: 'jwt' };
+      } catch (jwtError) {
+        try {
+          const decodedFirebaseToken = await this.firebaseService.verifyIdToken(token);
+          let user = await this.userRepository.findByFirebaseUid(decodedFirebaseToken.uid);
+          
+          if (!user) {
+            const result = await this.loginWithFirebase(token);
+            return { user: result.user, source: 'firebase' };
+          }
+          
+          return { user, source: 'firebase' };
+        } catch (firebaseError) {
+          throw new Error('Invalid token - neither JWT nor Firebase');
+        }
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
+ * Login or register user with Firebase token
+ * @param {string} firebaseToken - Firebase ID token
+ * @returns {Promise<Object>} User data and tokens
+ */
+  async loginWithFirebase(firebaseToken) {
+    try {
+      const decodedToken = await this.firebaseService.verifyIdToken(firebaseToken);
+      const { user_id: uid, email, name, email_verified } = decodedToken;
+      
+      if (!email_verified) {
+        return {
+          success: false,
+          message: 'Email not verified in Firebase'
+        };  
+      }
+
+      let user = await this.userRepository.findByFirebaseUid(uid);
+
+      if (!user) {
+        const existingUser = await this.userRepository.findByEmail(email);
+        if (existingUser) {
+          user = await this.userRepository.linkFirebaseUid(existingUser._id, uid);
+        } else {
+          const [firstName, ...lastNameParts] = (name || email.split('@')[0]).split(' ');
+
+          user = await this.userRepository.create({
+            email,
+            firebaseUid: uid,
+            firstName: firstName || 'User',
+            lastName: lastNameParts.join(' ') || 'Name',
+            role: 'user'
+          });
+        }
+      } 
+
+
+      if (!user.isActive) {
+        return {
+          success: false,
+          message: 'Account is deactivated'
+        };
+      }
+
+      await this.firebaseService.setCustomUserClaims(uid, {
+        role: user.role,
+        mongoId: user._id.toString()
+      });
+
+      const token = this.generateToken(user);
+
+      return {
+        success: true,
+        user,
+        token,
+        firebaseToken,
+        message: 'Firebase login successful'
+      };
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
+   * (admin only operation)
+   * Get all users  
+   * @param {Object} adminUser - Admin user performing the operation
+   * @returns {Promise<Array>} List of users
+   */
+  async getAllUsers(adminUserId) {
+    try {
+      const adminUser = await this.userRepository.findById(adminUserId);
+      if (!adminUser) {
+        return {
+          success: false,
+          message: 'Admin user not found'
+        };
+      }
+
+      if (adminUser.role !== 'admin') {
+        return {
+          success: false,
+          message: 'Only administrators can view all users'
+        };
+      }
+
+      const users = await this.userRepository.findAll();
+      return {
+        success: true,
+        data: users
+      };
+    } catch (error) {
+      throw error;
     }
   }
 
@@ -158,6 +313,68 @@ class AuthService {
       isValid: errors.length === 0,
       errors
     };
+  }
+
+  /**
+   * (admin only operation)
+   * @param {string} userId - User ID to update
+   * @param {string} newRole - New role ('user', 'admin', 'seller')
+   * @param {Object} adminUser - Admin user performing the operation
+   * @returns {Promise<Object>} Updated user
+   */
+  async updateUserRole(userId, newRole, adminUser) {
+    try {
+      // Validate admin permissions
+      if (adminUser.role !== 'admin') {
+        return {
+          success: false,
+          message: 'Only administrators can update user roles'
+        }
+      }
+
+      // Validate new role
+      const validRoles = ['user', 'admin', 'seller'];
+      if (!validRoles.includes(newRole)) {
+        return {
+          success: false,
+          message: 'Invalid role. Must be: user, admin, or seller'
+        };
+      }
+
+      // Prevent admin from demoting themselves
+      if (userId === adminUser._id.toString() && newRole !== 'admin') {
+        return {
+          success: false,
+          message: 'Administrators cannot change their own role'
+        };
+      }
+
+      // Update role in MongoDB
+      const updatedUser = await this.userRepository.updateRole(userId, newRole);
+      
+      if (!updatedUser) {
+        return {
+          success: false,
+          message: 'User not found'
+        };
+      }
+
+      // Sync role to Firebase if user has Firebase UID
+      if (updatedUser.firebaseUid) {
+        await this.firebaseService.setCustomUserClaims(updatedUser.firebaseUid, {
+          role: updatedUser.role,
+          mongoId: updatedUser._id.toString()
+        });
+      }
+
+      return {
+        success: true,
+        user: updatedUser,
+        message: `User role updated to ${newRole} successfully`
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   /**

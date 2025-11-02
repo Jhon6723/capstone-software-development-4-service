@@ -30,22 +30,35 @@ class UserService {
             // Find the user by ID
             const user = await this.userRepository.findById(userId);
             if (!user) {
-                throw new Error('User not found');
+                return {
+                    success: false,
+                    message: 'User not found'
+                }
             };
 
             // Validate: Cannot request if already a seller
             if (user.role === 'seller') {
-                throw new Error('User is already a seller');
+                return {
+                    success: false,
+                    message: 'User is already a seller'
+                };
             }
 
             // Validate: Cannot request if already has pending request
             if (user.requestSeller === 'pending') {
-                throw new Error('Seller request is already pending');   
+                return {
+                    success: false,
+                    message: 'Seller request is already pending'
+                };
             }
 
             // Update user's seller request status to pending
             const updatedUser = await this.userRepository.updateSellerRequest(userId, 'pending');
-            return updatedUser;
+            return {
+                success: true,
+                data: updatedUser,
+                message: 'Seller request submitted successfully'
+            };
         } catch (error) {
             throw error;
         }

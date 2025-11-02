@@ -44,6 +44,15 @@ class ProductRepository {
     }
 
     /**
+     * Retrieves all products from the database
+     * @returns {Promise<Array>} Array of all products
+     * @throws {Error} When retrieval operation fails
+     */
+    async getAllProducts() {
+        throw new Error('Method not implemented');
+    }
+
+    /**
      * Deletes a product by its ID (soft delete by setting isActive to false)
      * @param {string} id - Product ID to delete
      * @returns {Promise<boolean>} True if product was deleted, false if not found
@@ -61,6 +70,17 @@ class ProductRepository {
      * @throws {Error} When search operation fails
      */
     async search(query, options) {
+        throw new Error('Method not implemented');
+    }
+
+    /**
+     * Finds a product by its name and creator
+     * @param {string} name - Product name
+     * @param {string} createdBy - User ID of the product creator
+     * @returns {Promise<Object|null>} Product object if found, null otherwise
+     * @throws {Error} When database query fails
+     */
+    async findByNameAndCreator(name, createdBy) {
         throw new Error('Method not implemented');
     }
 }
