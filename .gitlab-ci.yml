@@ -1,0 +1,9 @@
+stages:
+  - hello
+
+hello_backend:
+  stage: hello
+  script:
+    - echo "Hello World"
+  tags:
+    - docker
