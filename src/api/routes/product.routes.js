@@ -29,6 +29,13 @@ router.post(
 router.get('/', (req, res) => productController.getAllProducts(req, res));
 
 /**
+ * @route GET /categories
+ * @description Get all product categories with count
+ * @access Public
+ */
+router.get('/categories', (req, res) => productController.getCategories(req, res));
+
+/**
  * @route GET /search
  * @description Search products by text query
  * @access Public
