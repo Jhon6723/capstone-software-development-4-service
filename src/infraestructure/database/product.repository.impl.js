@@ -130,13 +130,40 @@ class ProductRepositoryImpl extends ProductRepository {
 
     async findAll(options= {}) {
         try{
-            const {sort = {createdAt: -1}, limit = 24, skip =0 } = options;
-            const results = await Product.find({isActive: true})
+            const {sort = {createdAt: -1}, limit = 24, skip = 0, category} = options;
+            
+            const query = {isActive: true};
+            if (category) {
+                query.category = category.toLowerCase();
+            }
+            
+            const results = await Product.find(query)
             .sort(sort)
             .skip(parseInt(skip,10))
             .limit(parseInt(limit, 10));
             return results;
         }catch (error){
+            throw error;
+        }
+    }
+
+    async getCategories() {
+        try {
+            const categories = await Product.aggregate([
+                { $match: { isActive: true } },
+                { 
+                 $group: { 
+                        _id: '$category',
+                        count: { $sum: 1 }
+                    }
+                },
+                { $sort: { _id: 1 } }
+            ]);
+            return categories.map(category => ({
+                name: category._id,
+                count: category.count
+            }));
+        } catch (error) {
             throw error;
         }
     }
