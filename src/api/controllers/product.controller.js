@@ -90,11 +90,12 @@ class ProductController {
 
     async listProducts(req,res) {
       try {
-        const {sortBy, order, limit, skip} = req.query;
+        const {sortBy, order, limit, skip, category} = req.query;
 
         const options = {};
         if (limit) options.limit = parseInt(limit, 10);
         if (skip) options.skip = parseInt (skip,10);
+        if (category) options.category = category;
         if (sortBy){
           const sortOrder = order === 'asc'? 1: -1;
           options.sort = { [sortBy]: sortOrder};
@@ -105,6 +106,15 @@ class ProductController {
       } catch (error){
         res.status(500).json({ error: error.message });
       }
+    }
+
+    async getCategories(req, res) {
+        try {
+            const categories = await this.productService.getCategories();
+            res.status(200).json(categories);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
     }
 
     /**
