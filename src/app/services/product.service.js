@@ -145,6 +145,15 @@ class ProductService {
             throw error;
         }
     }
+
+    async getCategories() {
+        try {
+            const categories = await this.productRepository.getCategories();
+            return categories;
+        } catch (error) {
+            throw error;
+        }
+    }
 };
 
 module.exports = ProductService;
