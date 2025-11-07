@@ -20,12 +20,13 @@ class ProductService {
      * @param {number} productData.stock - Product stock quantity
      * @param {string} productData.createdBy - User ID who created the product
      * @param {boolean} [productData.isActive] - Product active status
+     * @param {string} productData.category - Product category
      * @returns {Promise<Object>} Created product object
      * @throws {Error} When product creation fails or validation errors
      */
     async createProduct(productData) {
         try {
-            const { name, description, price, stock, createdBy, isActive } = productData;
+            const { name, description, price, stock, createdBy, isActive, category } = productData;
             const existingProduct = await this.productRepository.findByNameAndCreator(name, createdBy);
             if (existingProduct) {
                 return {
@@ -39,7 +40,8 @@ class ProductService {
                 price,
                 stock,
                 createdBy,
-                isActive
+                isActive,
+                category
             });
             return {
                 success: true,

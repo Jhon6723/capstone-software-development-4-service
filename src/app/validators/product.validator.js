@@ -9,6 +9,7 @@ const createProductSchema = Joi.object({
   description: Joi.string().allow('').optional(),
   price: Joi.number().greater(0).required(),
   stock: Joi.number().integer().min(0).required(),
+  category: Joi.string().min(1).optional(),
 }).options({ abortEarly: false, allowUnknown: false });
 
 const updateProductSchema = Joi.object({

@@ -21,7 +21,7 @@ const productSchema = new mongoose.Schema({
     },
     category: {
         type: String,
-        required: true,
+        required: false,
         trim: true,
         lowercase: true,
     },
@@ -41,5 +41,9 @@ const productSchema = new mongoose.Schema({
 // Add a text index on name and description for efficient text search
 // This creates a compound text index covering both fields
 productSchema.index({ name: 'text', description: 'text' });
+
+productSchema.index({ isActive: 1, createdAt: -1 });
+productSchema.index({ isActive: 1, category: 1, createdAt: -1 });
+productSchema.index({ isActive: 1, price: 1 });
 
 module.exports = mongoose.model('Product', productSchema);
