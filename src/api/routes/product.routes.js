@@ -76,5 +76,41 @@ router.delete(
     (req, res) => productController.deleteProduct(req, res)
 )
 
+/**
+ * @route POST /:id/images
+ * @description Upload images to a product
+ * @param {string} id - Product ID
+ * @access Private
+ */
+router.post(
+    '/:id/images',
+    authMiddleware.authenticate,
+    authMiddleware.authorize(['seller', 'admin']),
+    ProductController.upload.array('images', 5), // 'images' field name, max 5 files
+    (req, res) => productController.uploadProductImages(req, res),
+    (error, req, res, next) => productController.handleUploadError(error, req, res, next)
+);
+
+/**
+ * @route GET /:id/images
+ * @description Get all images for a product
+ * @param {string} id - Product ID
+ * @access Public
+ */
+router.get('/:id/images', (req, res) => productController.getProductImages(req, res));
+
+/**
+ * @route DELETE /:id/images/:imageId
+ * @description Delete a specific image from a product
+ * @param {string} id - Product ID
+ * @param {string} imageId - Image filename (e.g., 1234567890-image.jpg)
+ * @access Private
+ */
+router.delete(
+    '/:id/images/:imageId',
+    authMiddleware.authenticate,
+    authMiddleware.authorize(['seller', 'admin']),
+    (req, res) => productController.deleteProductImage(req, res)
+);
 
 module.exports = router;

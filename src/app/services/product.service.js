@@ -1,4 +1,5 @@
 const ProductRepositoryImpl = require('../../infraestructure/database/product.repository.impl');
+const { validateMaxImages } = require('../validators/image.validator');
 
 /**
  * Product Service - Handles business logic for product operations
@@ -152,6 +153,150 @@ class ProductService {
         try {
             const categories = await this.productRepository.getCategories();
             return categories;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
+     * Uploads images to a product
+     * @param {string} productId - Product ID
+     * @param {Array} files - Array of uploaded files from Multer
+     * @param {string} baseUrl - Base URL for constructing image URLs (e.g., http://localhost:3000)
+     * @returns {Promise<Object>} Result with updated product or error
+     */
+    async uploadProductImages(productId, files, baseUrl) {
+        try {
+            // Check if product exists
+            const product = await this.productRepository.findById(productId);
+            if (!product) {
+                return {
+                    success: false,
+                    message: 'Product not found'
+                };
+            }
+
+            // Validate maximum images limit
+            validateMaxImages(product.images, files.length);
+
+            // Generate image URLs and save files
+            const imageUrls = files.map(file => {
+                const imageUrl = `${baseUrl}/uploads/products/${productId}/${file.filename}`;
+                return imageUrl;
+            });
+
+            // Add images to product in database
+            const updatedProduct = await this.productRepository.addImagesToProduct(productId, imageUrls);
+            
+            return {
+                success: true,
+                message: `${files.length} image(s) uploaded successfully`,
+                data: updatedProduct
+            };
+        } catch (error) {
+            // Clean up uploaded files if there was an error
+            if (files && files.length > 0) {
+                files.forEach(file => {
+                    try {
+                        this.productRepository.deleteImageFile(productId, file.filename);
+                    } catch (cleanupError) {
+                        console.error('Error cleaning up uploaded file:', cleanupError);
+                    }
+                });
+            }
+            throw error;
+        }
+    }
+
+    /**
+     * Deletes an image from a product
+     * @param {string} productId - Product ID
+     * @param {string} imageUrl - Image URL to delete
+     * @returns {Promise<Object>} Result with success status or error
+     */
+    async deleteProductImage(productId, imageUrl) {
+        try {
+            // Check if product exists
+            const product = await this.productRepository.findById(productId);
+            if (!product) {
+                return {
+                    success: false,
+                    message: 'Product not found'
+                };
+            }
+
+            // Check if image exists in product
+            if (!product.images.includes(imageUrl)) {
+                return {
+                    success: false,
+                    message: 'Image not found in product'
+                };
+            }
+
+            // Extract filename from URL for physical deletion
+            const filename = imageUrl.split('/').pop();
+            
+            // Remove image from database
+            const updatedProduct = await this.productRepository.removeImageFromProduct(productId, imageUrl);
+            
+            // Delete physical file
+            await this.productRepository.deleteImageFile(productId, filename);
+
+            return {
+                success: true,
+                message: 'Image deleted successfully',
+                data: updatedProduct
+            };
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
+     * Gets all images for a product
+     * @param {string} productId - Product ID
+     * @returns {Promise<Object>} Result with image information
+     */
+    async getProductImages(productId) {
+        try {
+            // Check if product exists
+            const product = await this.productRepository.findById(productId);
+            if (!product) {
+                return {
+                    success: false,
+                    message: 'Product not found'
+                };
+            }
+
+            // Get physical files to verify they exist
+            const physicalFiles = this.productRepository.getProductImageFiles(productId);
+            
+            return {
+                success: true,
+                data: {
+                    images: product.images,
+                    physicalFiles: physicalFiles,
+                    count: product.images.length
+                }
+            };
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
+     * Verifies product ownership
+     * @param {string} productId - Product ID
+     * @param {string} userId - User ID to verify ownership
+     * @returns {Promise<boolean>} True if user owns the product
+     */
+    async verifyProductOwnership(productId, userId) {
+        try {
+            const product = await this.productRepository.findById(productId);
+            if (!product) {
+                return false;
+            }
+            return product.createdBy.toString() === userId;
         } catch (error) {
             throw error;
         }
