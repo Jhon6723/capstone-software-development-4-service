@@ -130,11 +130,24 @@ class ProductRepositoryImpl extends ProductRepository {
 
     async findAll(options= {}) {
         try{
-            const {sort = {createdAt: -1}, limit = 24, skip = 0, category} = options;
+            const {sort = {createdAt: -1}, limit = 24, skip = 0, category, minPrice, maxPrice} = options;
             
             const query = {isActive: true};
+            
+            // Filter by category
             if (category) {
                 query.category = category.toLowerCase();
+            }
+            
+            // Filter by price
+            if (minPrice !== undefined || maxPrice !== undefined) {
+                query.price = {};
+                if (minPrice !== undefined) {
+                    query.price.$gte = parseFloat(minPrice);
+                }
+                if (maxPrice !== undefined) {
+                    query.price.$lte = parseFloat(maxPrice);
+                }
             }
             
             const results = await Product.find(query)

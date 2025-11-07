@@ -1,5 +1,5 @@
 const ProductService = require('../../app/services/product.service');
-const { idParamSchema, createProductSchema, updateProductSchema, formatErrors } = require('../../app/validators/product.validator');
+const { idParamSchema, createProductSchema, updateProductSchema, formatErrors, priceFilterSchema } = require('../../app/validators/product.validator');
 /**
  * Product Controller - Handles HTTP requests for product operations
  */
@@ -90,12 +90,20 @@ class ProductController {
 
     async listProducts(req,res) {
       try {
-        const {sortBy, order, limit, skip, category} = req.query;
+        const {sortBy, order, limit, skip, category, minPrice, maxPrice} = req.query;
+
+        // Validar filtros de precio
+        const priceValidation = priceFilterSchema.validate({ minPrice, maxPrice });
+        if (priceValidation.error) {
+          return res.status(400).json({ success: false, errors: formatErrors(priceValidation.error) });
+        }
 
         const options = {};
         if (limit) options.limit = parseInt(limit, 10);
-        if (skip) options.skip = parseInt (skip,10);
+        if (skip) options.skip = parseInt(skip, 10);
         if (category) options.category = category;
+        if (minPrice) options.minPrice = parseFloat(minPrice);
+        if (maxPrice) options.maxPrice = parseFloat(maxPrice);
         if (sortBy){
           const sortOrder = order === 'asc'? 1: -1;
           options.sort = { [sortBy]: sortOrder};
