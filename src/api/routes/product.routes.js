@@ -23,10 +23,10 @@ router.post(
 )
 
 /** * @route GET /
- * @description Get all products
+ * @description List products with optional filters (?category, ?limit, ?skip, ?sortBy, ?order)
  * @access Public
  */
-router.get('/', (req, res) => productController.getAllProducts(req, res));
+router.get('/', (req, res) => productController.listProducts(req, res));
 
 /**
  * @route GET /categories
@@ -41,7 +41,6 @@ router.get('/categories', (req, res) => productController.getCategories(req, res
  * @access Public
  */
 router.get('/search', (req, res) => productController.searchProducts(req, res));
-router.get('/',(req,res)=> productController.listProducts(req, res));
 
 /**
  * @route GET /:id

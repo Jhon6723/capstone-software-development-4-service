@@ -443,6 +443,15 @@
       "get": {
         "summary": "Get all products",
         "description": "Retrieve all products from the database",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Filter by category (e.g., electronica, ropa, hogar)",
+            "schema": { "type": "string", "example": "electronica" }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Products retrieved successfully",
@@ -497,7 +506,40 @@
         }
       }
     },
-
+    
+    "/api/products/categories": {
+      "get": {
+        "summary": "Get product categories with counts",
+        "description": "List all available product categories with the number of products in each one.",
+        "responses": {
+          "200": {
+            "description": "Categories retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string", "example": "electronica" },
+                      "count": { "type": "integer", "example": 2 }
+                    },
+                    "required": ["name", "count"]
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "$ref": "#/components/schemas/Error" }
+            }
+          }
+        }
+      }
+    },
+    
     "/api/products/search": {
       "get": {
         "summary": "Search products",
