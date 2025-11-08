@@ -128,34 +128,48 @@ class ProductRepositoryImpl extends ProductRepository {
         }
     };
 
-    async findAll(options= {}) {
-        try{
-            const {sort = {createdAt: -1}, limit = 24, skip = 0, category, minPrice, maxPrice} = options;
-            
-            const query = {isActive: true};
-            
-            // Filter by category
+    async findAll(options = {}) {
+        try {
+            const {
+                sort = { createdAt: -1 },
+                limit = 24,
+                skip = 0,
+                category,
+                minPrice,
+                maxPrice
+            } = options;
+
+            const parsedLimit = parseInt(limit, 10);
+            const parsedSkip = parseInt(skip, 10);
+
+            const query = { isActive: true };
+
             if (category) {
                 query.category = category.toLowerCase();
             }
-            
-            // Filter by price
+
             if (minPrice !== undefined || maxPrice !== undefined) {
                 query.price = {};
-                if (minPrice !== undefined) {
+
+                if (minPrice !== undefined && !Number.isNaN(minPrice)) {
                     query.price.$gte = parseFloat(minPrice);
                 }
-                if (maxPrice !== undefined) {
+
+                if (maxPrice !== undefined && !Number.isNaN(maxPrice)) {
                     query.price.$lte = parseFloat(maxPrice);
                 }
             }
-            
-            const results = await Product.find(query)
-            .sort(sort)
-            .skip(parseInt(skip,10))
-            .limit(parseInt(limit, 10));
-            return results;
-        }catch (error){
+
+            const [products, total] = await Promise.all([
+                Product.find(query)
+                    .sort(sort)
+                    .skip(parsedSkip)
+                    .limit(parsedLimit),
+                Product.countDocuments(query)
+            ]);
+
+            return { products, total };
+        } catch (error) {
             throw error;
         }
     }
