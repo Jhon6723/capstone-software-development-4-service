@@ -1,5 +1,8 @@
 const ProductService = require('../../app/services/product.service');
 const { idParamSchema, createProductSchema, updateProductSchema, formatErrors, priceFilterSchema } = require('../../app/validators/product.validator');
+const { uploadImagesSchema, deleteImageSchema, validateImageFile, formatErrors: formatImageErrors } = require('../../app/validators/image.validator');
+const upload = require('../middlewares/upload.middleware');
+
 /**
  * Product Controller - Handles HTTP requests for product operations
  */
@@ -184,6 +187,182 @@ class ProductController {
           return res.status(500).json({ error: error.message });
         };
     };
+
+    /**
+     * Upload images to a product
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     */
+    async uploadProductImages(req, res) {
+        try {
+            // Validate product ID
+            const { error } = uploadImagesSchema.validate(req.params);
+            if (error) {
+                return res.status(400).json({ success: false, errors: formatImageErrors(error) });
+            }
+
+            const { id } = req.params;
+
+            // Verify product ownership
+            const isOwner = await this.productService.verifyProductOwnership(id, req.user.id);
+            if (!isOwner) {
+                return res.status(403).json({ 
+                    success: false, 
+                    message: 'Access denied. You can only upload images to your own products.' 
+                });
+            }
+
+            // Check if files were uploaded
+            if (!req.files || req.files.length === 0) {
+                return res.status(400).json({ 
+                    success: false, 
+                    message: 'No files uploaded. Please select at least one image.' 
+                });
+            }
+
+            // Validate each file
+            for (const file of req.files) {
+                try {
+                    validateImageFile(file);
+                } catch (validationError) {
+                    return res.status(400).json({ 
+                        success: false, 
+                        message: validationError.message 
+                    });
+                }
+            }
+
+            // Get base URL for constructing image URLs
+            const baseUrl = `${req.protocol}://${req.get('host')}`;
+
+            // Upload images
+            const result = await this.productService.uploadProductImages(id, req.files, baseUrl);
+            
+            if (!result.success) {
+                return res.status(404).json(result);
+            }
+
+            return res.status(200).json(result);
+        } catch (error) {
+            if (error.message.includes('Maximum')) {
+                return res.status(400).json({ 
+                    success: false, 
+                    message: error.message 
+                });
+            }
+            return res.status(500).json({ error: error.message });
+        }
+    }
+
+    /**
+     * Delete an image from a product
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     */
+    async deleteProductImage(req, res) {
+        try {
+            // Validate parameters
+            const { error } = deleteImageSchema.validate(req.params);
+            if (error) {
+                return res.status(400).json({ success: false, errors: formatImageErrors(error) });
+            }
+
+            const { id, imageId } = req.params;
+
+            // Verify product ownership
+            const isOwner = await this.productService.verifyProductOwnership(id, req.user.id);
+            if (!isOwner) {
+                return res.status(403).json({ 
+                    success: false, 
+                    message: 'Access denied. You can only delete images from your own products.' 
+                });
+            }
+
+            // Construct full image URL from imageId (filename)
+            const baseUrl = `${req.protocol}://${req.get('host')}`;
+            const imageUrl = `${baseUrl}/uploads/products/${id}/${imageId}`;
+
+            // Delete image
+            const result = await this.productService.deleteProductImage(id, imageUrl);
+            
+            if (!result.success) {
+                return res.status(404).json(result);
+            }
+
+            return res.status(200).json(result);
+        } catch (error) {
+            return res.status(500).json({ error: error.message });
+        }
+    }
+
+    /**
+     * Get all images for a product
+     * @param {Object} req - Express request object
+     * @param {Object} res - Express response object
+     */
+    async getProductImages(req, res) {
+        try {
+            // Validate product ID
+            const { error } = uploadImagesSchema.validate(req.params);
+            if (error) {
+                return res.status(400).json({ success: false, errors: formatImageErrors(error) });
+            }
+
+            const { id } = req.params;
+
+            // Get product images
+            const result = await this.productService.getProductImages(id);
+            
+            if (!result.success) {
+                return res.status(404).json(result);
+            }
+
+            return res.status(200).json(result);
+        } catch (error) {
+            return res.status(500).json({ error: error.message });
+        }
+    }
+
+    /**
+     * Multer error handler middleware
+     */
+    handleUploadError(error, req, res, next) {
+        if (error instanceof multer.MulterError) {
+            if (error.code === 'LIMIT_FILE_SIZE') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'File too large. Maximum size is 5MB.'
+                });
+            }
+            if (error.code === 'LIMIT_FILE_COUNT') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Too many files. Maximum 5 images allowed.'
+                });
+            }
+            if (error.code === 'LIMIT_UNEXPECTED_FILE') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Unexpected field name for file upload.'
+                });
+            }
+        }
+        
+        if (error.message.includes('Invalid file type')) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: 'Upload failed due to server error.'
+        });
+    }
 };
+
+// Export upload middleware for use in routes
+ProductController.upload = upload;
 
 module.exports = ProductController;

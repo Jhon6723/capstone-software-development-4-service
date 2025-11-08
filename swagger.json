@@ -836,6 +836,373 @@
       }
     },
 
+        "/api/products/{id}/images": {
+      "post": {
+        "summary": "Upload images to a product",
+        "description": "Upload up to 5 images for a product. Maximum file size: 5MB. Allowed formats: JPEG, JPG, PNG, WebP.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Product ID",
+            "schema": {
+              "type": "string",
+              "example": "64b2f9d1c2e1a3"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "Array of image files (max 5 files)"
+                  }
+                },
+                "required": ["images"]
+              },
+              "encoding": {
+                "images": {
+                  "contentType": "image/jpeg, image/jpg, image/png, image/webp"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Images uploaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "2 image(s) uploaded successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string",
+                          "example": "64b2f9d1c2e1a3"
+                        },
+                        "images": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "example": "http://localhost:3000/uploads/products/64b2f9d1c2e1a3/1234567890-image.jpg"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid file or validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Maximum 5 images allowed per product"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - User does not own the product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Access denied. You can only upload images to your own products."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Product not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get product images",
+        "description": "Retrieve all images for a specific product",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Product ID",
+            "schema": {
+              "type": "string",
+              "example": "64b2f9d1c2e1a3"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product images retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "images": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "example": "http://localhost:3000/uploads/products/64b2f9d1c2e1a3/1234567890-image.jpg"
+                          }
+                        },
+                        "physicalFiles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "example": "1234567890-image.jpg"
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "example": 3
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Product not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/products/{id}/images/{imageId}": {
+      "delete": {
+        "summary": "Delete product image",
+        "description": "Delete a specific image from a product",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Product ID",
+            "schema": {
+              "type": "string",
+              "example": "64b2f9d1c2e1a3"
+            }
+          },
+          {
+            "name": "imageId",
+            "in": "path",
+            "required": true,
+            "description": "Image filename (e.g., 1234567890-image.jpg)",
+            "schema": {
+              "type": "string",
+              "example": "1234567890-image.jpg"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Image deleted successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string",
+                          "example": "64b2f9d1c2e1a3"
+                        },
+                        "images": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "example": "http://localhost:3000/uploads/products/64b2f9d1c2e1a3/1234567891-image2.png"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - User does not own the product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Access denied. You can only delete images from your own products."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product or image not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Image not found in product"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
     "/api/admin/users": {
       "get": {
         "summary": "Get all users (Admin only)",
@@ -1276,7 +1643,15 @@
           "isActive": { "type": "boolean", "example": true },
           "_id": { "type": "string", "example": "64b2f9d1c2e1a3" },
           "createdAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },
-          "updatedAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" }
+          "updatedAt": { "type": "string", "format": "date-time", "example": "2023-01-01T00:00:00.000Z" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "http://localhost:3000/uploads/products/64b2f9d1c2e1a3/1234567890-image.jpg"
+            },
+            "description": "Array of product image URLs"
+          }
         },
         "required": ["name", "price", "stock", "createdBy"]
       },

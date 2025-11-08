@@ -33,6 +33,10 @@ const productSchema = new mongoose.Schema({
     isActive: {
         type: Boolean,
         default: true,
+    },
+    images: {
+        type: [String],  // array of images urls
+        default: []
     }
 }, {
     timestamps: true,
