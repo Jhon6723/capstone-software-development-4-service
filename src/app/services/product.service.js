@@ -139,11 +139,34 @@ class ProductService {
         }
     };
 
-    async listProducts(options = {}){
+    async listProducts(options = {}) {
         try {
-            const results = await this.productRepository.findAll(options);
-            return results;
-        }catch (error) {
+            const page = parseInt(options.page, 10) || 1;
+            const limit = parseInt(options.limit, 10) || 12;
+
+            const validPage = page < 1 ? 1 : page;
+            const validLimit = limit < 1 ? 12 : limit > 100 ? 100 : limit;
+            const skip = (validPage - 1) * validLimit;
+
+            const repoOptions = {
+                ...options,
+                limit: validLimit,
+                skip
+            };
+
+            const { products, total } = await this.productRepository.findAll(repoOptions);
+            const pages = total === 0 ? 0 : Math.ceil(total / validLimit);
+
+            return {
+                products,
+                pagination: {
+                    page: validPage,
+                    limit: validLimit,
+                    total,
+                    pages
+                }
+            };
+        } catch (error) {
             throw error;
         }
     }
