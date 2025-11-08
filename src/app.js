@@ -4,6 +4,7 @@ const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('../swagger.json'); 
 const dbConfig = require('./infraestructure/db.config');
+const path = require('path');
 
 const app = express();
 
@@ -12,6 +13,9 @@ app.use(express.json());
 
 // Enable CORS
 app.use(cors());
+
+// Serve static files from uploads directory
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Import routes
 const authRoutes = require('./api/routes/auth.routes');
@@ -58,7 +62,7 @@ async function startServer() {
 
   app.listen(PORT, () => {
     console.log(`Servidor corriendo en http://localhost:${PORT}`);
-    console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);
+    console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);;
   });
 }
 

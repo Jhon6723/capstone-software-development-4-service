@@ -1,5 +1,7 @@
 const ProductRepository = require('../../app/interfaces/product.repository');
 const Product = require('../../domain/entities/product.entity');
+const fs = require('fs');
+const path = require('path');
 
 /**
  * MongoDB implementation of ProductRepository
@@ -176,6 +178,107 @@ class ProductRepositoryImpl extends ProductRepository {
                 name: category._id,
                 count: category.count
             }));
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
+     * Adds images to a product
+     * @param {string} productId - Product ID
+     * @param {Array} imageUrls - Array of image URLs to add
+     * @returns {Promise<Object|null>} Updated product object if found, null otherwise
+     */
+    async addImagesToProduct(productId, imageUrls) {
+        try {
+            const updatedProduct = await Product.findByIdAndUpdate(
+                productId,
+                { 
+                    $push: { 
+                        images: { 
+                            $each: imageUrls 
+                        } 
+                    } 
+                },
+                { new: true, runValidators: true }
+            );
+            return updatedProduct;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
+     * Removes an image from a product
+     * @param {string} productId - Product ID
+     * @param {string} imageUrl - Image URL to remove
+     * @returns {Promise<Object|null>} Updated product object if found, null otherwise
+     */
+    async removeImageFromProduct(productId, imageUrl) {
+        try {
+            const updatedProduct = await Product.findByIdAndUpdate(
+                productId,
+                { 
+                    $pull: { 
+                        images: imageUrl 
+                    } 
+                },
+                { new: true }
+            );
+            return updatedProduct;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the full path of an image file
+     * @param {string} productId - Product ID
+     * @param {string} imageFilename - Image filename
+     * @returns {string} Full path to the image file
+     */
+    getImagePath(productId, imageFilename) {
+        return path.join(process.cwd(), 'uploads', 'products', productId, imageFilename);
+    }
+
+    /**
+     * Deletes physical image file from filesystem
+     * @param {string} productId - Product ID
+     * @param {string} imageFilename - Image filename to delete
+     * @returns {Promise<boolean>} True if file was deleted, false if not found
+     */
+    async deleteImageFile(productId, imageFilename) {
+        try {
+            const imagePath = this.getImagePath(productId, imageFilename);
+            
+            if (fs.existsSync(imagePath)) {
+                fs.unlinkSync(imagePath);
+                return true;
+            }
+            return false;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
+     * Gets all image files for a product
+     * @param {string} productId - Product ID
+     * @returns {Array} Array of image filenames
+     */
+    getProductImageFiles(productId) {
+        try {
+            const productDir = path.join(process.cwd(), 'uploads', 'products', productId);
+            
+            if (!fs.existsSync(productDir)) {
+                return [];
+            }
+            
+            const files = fs.readdirSync(productDir);
+            return files.filter(file => {
+                const ext = path.extname(file).toLowerCase();
+                return ['.jpg', '.jpeg', '.png', '.webp'].includes(ext);
+            });
         } catch (error) {
             throw error;
         }
