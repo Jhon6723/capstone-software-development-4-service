@@ -91,32 +91,40 @@ class ProductController {
         }
     };
 
-    async listProducts(req,res) {
-      try {
-        const {sortBy, order, limit, skip, category, minPrice, maxPrice} = req.query;
+    async listProducts(req, res) {
+        try {
+            const { page, limit, sortBy, order, category, minPrice, maxPrice } = req.query;
 
-        // Validate filter by price precio
-        const priceValidation = priceFilterSchema.validate({ minPrice, maxPrice });
-        if (priceValidation.error) {
-          return res.status(400).json({ success: false, errors: formatErrors(priceValidation.error) });
+            const priceValidation = priceFilterSchema.validate({ minPrice, maxPrice });
+            if (priceValidation.error) {
+                return res.status(400).json({ success: false, errors: formatErrors(priceValidation.error) });
+            }
+
+            const options = {};
+
+            if (page) options.page = parseInt(page, 10);
+            if (limit) options.limit = parseInt(limit, 10);
+            if (category) options.category = category;
+
+            const parsedMin = minPrice !== undefined ? parseFloat(minPrice) : undefined;
+            const parsedMax = maxPrice !== undefined ? parseFloat(maxPrice) : undefined;
+            if (!Number.isNaN(parsedMin)) options.minPrice = parsedMin;
+            if (!Number.isNaN(parsedMax)) options.maxPrice = parsedMax;
+
+            if (sortBy) {
+                const sortOrder = order === 'asc' ? 1 : -1;
+                options.sort = { [sortBy]: sortOrder };
+            }
+
+            const result = await this.productService.listProducts(options);
+
+            return res.status(200).json({
+                data: result.products,
+                pagination: result.pagination
+            });
+        } catch (error) {
+            return res.status(500).json({ error: error.message });
         }
-
-        const options = {};
-        if (limit) options.limit = parseInt(limit, 10);
-        if (skip) options.skip = parseInt(skip, 10);
-        if (category) options.category = category;
-        if (minPrice) options.minPrice = parseFloat(minPrice);
-        if (maxPrice) options.maxPrice = parseFloat(maxPrice);
-        if (sortBy){
-          const sortOrder = order === 'asc'? 1: -1;
-          options.sort = { [sortBy]: sortOrder};
-        }
-
-        const results = await this.productService.listProducts(options);
-        res.status(200).json(results);
-      } catch (error){
-        res.status(500).json({ error: error.message });
-      }
     }
 
     async getCategories(req, res) {

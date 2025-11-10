@@ -22,7 +22,8 @@ router.post(
     (req, res) => productController.createProduct(req, res)
 )
 
-/** * @route GET /
+/**
+ * @route GET /
  * @description List products with optional filters (?category, ?limit, ?skip, ?sortBy, ?order)
  * @access Public
  */
