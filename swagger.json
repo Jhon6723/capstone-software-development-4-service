@@ -1091,6 +1091,376 @@
           }
         }
       }
+    },
+
+    "/api/reviews": {
+      "get": {
+        "summary": "Get all reviews",
+        "description": "Retrieve all reviews from the database",
+        "responses": {
+          "200": {
+            "description": "Reviews retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Review" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new review",
+        "description": "Create a new review for a product and seller. Only buyers can create reviews.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": { "$ref": "#/components/schemas/Review" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": { "type": "string", "example": "ratingProduct" },
+                          "message": { "type": "string", "example": "\"ratingProduct\" must be between 1 and 5" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Buyer role required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "409": {
+            "description": "Conflict - Review creation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Review creation failed" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/reviews/{id}": {
+      "get": {
+        "summary": "Get review by ID",
+        "description": "Retrieve a specific review by its ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Review ID (24-character hex string)",
+            "schema": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Review found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": { "$ref": "#/components/schemas/Review" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": { "type": "string", "example": "id" },
+                          "message": { "type": "string", "example": "\"id\" must be a valid 24-character hex string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Review not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Review not found" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update review by ID",
+        "description": "Update an existing review. Only the review owner or admin can update.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Review ID (24-character hex string)",
+            "schema": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Review updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": { "$ref": "#/components/schemas/Review" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": { "type": "string" },
+                          "message": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Buyer or admin role required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "404": {
+            "description": "Review not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Review not found" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete review by ID",
+        "description": "Delete a review from the database. Only the review owner or admin can delete.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Review ID (24-character hex string)",
+            "schema": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Review deleted successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": { "type": "string" },
+                          "message": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Authentication required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Forbidden - Buyer or admin role required",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "404": {
+            "description": "Review not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Review not found" }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1197,6 +1567,108 @@
           "stock": { "type": "number", "example": 15 },
           "isActive": { "type": "boolean", "example": true }
         }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "_id": { 
+            "type": "string", 
+            "example": "64b2f9d1c2e1a3",
+            "description": "Review unique identifier"
+          },
+          "productId": { 
+            "type": "string", 
+            "example": "64b2f9d1c2e1a3",
+            "description": "Product being reviewed"
+          },
+          "buyerId": { 
+            "type": "string", 
+            "example": "64b2f9d1c2e1a4",
+            "description": "Buyer who created the review"
+          },
+          "sellerId": { 
+            "type": "string", 
+            "example": "64b2f9d1c2e1a5",
+            "description": "Seller being reviewed"
+          },
+          "ratingProduct": { 
+            "type": "integer", 
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5,
+            "description": "Product rating from 1 to 5"
+          },
+          "ratingSeller": { 
+            "type": "integer", 
+            "minimum": 1,
+            "maximum": 5,
+            "example": 4,
+            "description": "Seller rating from 1 to 5"
+          },
+          "createdAt": { 
+            "type": "string", 
+            "format": "date-time", 
+            "example": "2023-01-01T00:00:00.000Z" 
+          },
+          "updatedAt": { 
+            "type": "string", 
+            "format": "date-time", 
+            "example": "2023-01-01T00:00:00.000Z" 
+          }
+        },
+        "required": ["productId", "buyerId", "sellerId", "ratingProduct", "ratingSeller"]
+      },
+      "ReviewInput": {
+        "type": "object",
+        "properties": {
+          "productId": { 
+            "type": "string", 
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "example": "64b2f9d1c2e1a3",
+            "description": "Product ID (24-character hex string)"
+          },
+          "sellerId": { 
+            "type": "string", 
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "example": "64b2f9d1c2e1a5",
+            "description": "Seller ID (24-character hex string)"
+          },
+          "ratingProduct": { 
+            "type": "integer", 
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5,
+            "description": "Product rating from 1 to 5"
+          },
+          "ratingSeller": { 
+            "type": "integer", 
+            "minimum": 1,
+            "maximum": 5,
+            "example": 4,
+            "description": "Seller rating from 1 to 5"
+          }
+        },
+        "required": ["productId", "sellerId", "ratingProduct", "ratingSeller"]
+      },
+      "ReviewUpdate": {
+        "type": "object",
+        "properties": {
+          "ratingProduct": { 
+            "type": "integer", 
+            "minimum": 1,
+            "maximum": 5,
+            "example": 4,
+            "description": "Updated product rating from 1 to 5"
+          },
+          "ratingSeller": { 
+            "type": "integer", 
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5,
+            "description": "Updated seller rating from 1 to 5"
+          }
+        },
+        "description": "At least one field is required for update"
       },
       "Error": {
         "type": "object",

@@ -65,3 +65,5 @@ class ReviewRepository {
         throw new Error('Method not implemented');
     }
 }
+
+module.exports = ReviewRepository;
