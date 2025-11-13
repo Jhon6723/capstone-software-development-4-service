@@ -22,6 +22,7 @@ const authRoutes = require('./api/routes/auth.routes');
 const productRoutes = require('./api/routes/product.routes');
 const userRoutes = require('./api/routes/user.routes');
 const adminRoutes = require('./api/routes/admin.routes');
+const reviewRoutes = require('./api/routes/review.routes');
 
 // Configurar Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
@@ -31,6 +32,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // Ruta de prueba
 app.get('/', (req, res) => {
