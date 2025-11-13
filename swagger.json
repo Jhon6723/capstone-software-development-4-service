@@ -625,7 +625,7 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "name": { "type": "string", "example": "electronica" },
+                      "name": { "type": "string", "example": "electronics" },
                       "count": { "type": "integer", "example": 2 }
                     },
                     "required": ["name", "count"]
