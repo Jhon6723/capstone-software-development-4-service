@@ -481,17 +481,17 @@
             "name": "category",
             "in": "query",
             "required": false,
-            "description": "Filter by category (e.g., electronica, ropa, hogar, artesanias)",
+            "description": "Filter by category (eletronics, clothing,home,crafts)",
             "schema": { 
               "type": "string", 
-              "example": "electronica" 
+              "example": "electronics" 
             }
           },
           {
             "name": "sortBy",
             "in": "query",
             "required": false,
-            "description": "Field to sort by (e.g., price, name, createdAt)",
+            "description": "Field to sort by:  ( price, name, createdAt)",
             "schema": { 
               "type": "string", 
               "example": "price",
@@ -625,7 +625,7 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "name": { "type": "string", "example": "electronica" },
+                      "name": { "type": "string", "example": "electronics" },
                       "count": { "type": "integer", "example": 2 }
                     },
                     "required": ["name", "count"]
