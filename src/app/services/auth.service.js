@@ -316,12 +316,12 @@ class AuthService {
   }
 
   /**
-   * (admin only operation)
-   * @param {string} userId - User ID to update
-   * @param {string} newRole - New role ('user', 'admin', 'seller')
-   * @param {Object} adminUser - Admin user performing the operation
-   * @returns {Promise<Object>} Updated user
-   */
+ * (admin only operation)
+ * @param {string} userId - User ID to update
+ * @param {string} newRole - New role ('user', 'admin', 'seller')
+ * @param {Object} adminUser - Admin user performing the operation
+ * @returns {Promise<Object>} Updated user
+ */
   async updateUserRole(userId, newRole, adminUser) {
     try {
       // Validate admin permissions
@@ -349,30 +349,71 @@ class AuthService {
         };
       }
 
-      // Update role in MongoDB
-      const updatedUser = await this.userRepository.updateRole(userId, newRole);
-      
-      if (!updatedUser) {
+      // Get current user to check requestSeller status
+      const currentUser = await this.userRepository.findById(userId);
+      if (!currentUser) {
         return {
           success: false,
           message: 'User not found'
         };
       }
 
+      // Update user role
+      let finalUser = await this.userRepository.updateRole(userId, newRole);
+      
+      if (!finalUser) {
+        return {
+          success: false,
+          message: 'User not found'
+        };
+      }
+
+      // If approving as seller, also update requestSeller status
+      if (newRole === 'seller') {
+        const User = require('../../domain/entities/user.entity');
+        
+        finalUser = await User.findByIdAndUpdate(
+          userId,
+          { 
+            $set: { 
+              requestSeller: 'approved',
+              sellerApprovedAt: new Date()
+            }
+          },
+          { new: true }
+        );
+      }
+      // Else update requestSeller to rejected
+      else{
+        const User = require('../../domain/entities/user.entity');
+        
+        finalUser = await User.findByIdAndUpdate(
+          userId,
+          { 
+            $set: { 
+              requestSeller: 'rejected',
+              sellerApprovedAt: new Date()
+            }
+          },
+          { new: true }
+        );
+      }
+
       // Sync role to Firebase if user has Firebase UID
-      if (updatedUser.firebaseUid) {
-        await this.firebaseService.setCustomUserClaims(updatedUser.firebaseUid, {
-          role: updatedUser.role,
-          mongoId: updatedUser._id.toString()
+      if (finalUser.firebaseUid) {
+        await this.firebaseService.setCustomUserClaims(finalUser.firebaseUid, {
+          role: finalUser.role,
+          mongoId: finalUser._id.toString()
         });
       }
 
       return {
         success: true,
-        user: updatedUser,
+        user: finalUser,
         message: `User role updated to ${newRole} successfully`
       };
     } catch (error) {
+      console.error('Update user role error:', error);
       throw error;
     }
   }

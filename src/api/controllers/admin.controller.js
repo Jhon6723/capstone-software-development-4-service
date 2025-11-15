@@ -41,12 +41,13 @@ class AdminController {
     }
 
     /**
-   * Update user role (admin only)
-   * PUT /api/admin/users/:id/role
-   */
+     * Update user role (admin only)
+     * PUT /api/admin/users/:id/role
+     */
     async updateUserRole(req, res) {
         try {
-            const { id, role } = req.body;
+            const { id } = req.params;
+            const { role } = req.body;
 
             if (!role) {
                 return res.status(400).json({
@@ -63,27 +64,26 @@ class AdminController {
                 data: { user: result.user }
             });
         } catch (error) {
-            console.error('Update user role error:', error.message);
             
             if (error.message.includes('Only administrators') || 
                 error.message.includes('cannot change their own role')) {
                 return res.status(403).json({
-                success: false,
-                message: error.message
+                    success: false,
+                    message: error.message
                 });
             }
 
             if (error.message.includes('Invalid role') || 
                 error.message.includes('User not found')) {
                 return res.status(400).json({
-                success: false,
-                message: error.message
+                    success: false,
+                    message: error.message
                 });
             }
 
             res.status(500).json({
                 success: false,
-                message: 'Internal server error'
+                message: 'Internal server error',
             });
         }
     }
