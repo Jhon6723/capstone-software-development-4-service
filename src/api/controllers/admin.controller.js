@@ -55,7 +55,7 @@ class AdminController {
                 });
             }
 
-            const result = await this.authService.updateUserRole(id, role, req.user);
+            const result = await this.authService.updateUserRole(id, role, req.user._id);
 
             res.status(200).json({
                 success: true,

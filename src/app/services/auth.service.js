@@ -322,8 +322,16 @@ class AuthService {
    * @param {Object} adminUser - Admin user performing the operation
    * @returns {Promise<Object>} Updated user
    */
-  async updateUserRole(userId, newRole, adminUser) {
+  async updateUserRole(userId, newRole, adminId) {
     try {
+      const adminUser = await this.userRepository.findById(adminId);
+      if (!adminUser) {
+        return {
+          success: false,
+          message: 'Admin user not found'
+        };
+      }
+
       // Validate admin permissions
       if (adminUser.role !== 'admin') {
         return {
@@ -397,6 +405,31 @@ class AuthService {
       isValid: errors.length === 0,
       errors
     };
+  }
+
+  async updateSellerStatus(id, status) {
+    try {
+      const updatedUser = await this.userRepository.findById(id);
+      if (!updatedUser) {
+        return {
+          success: false,
+          message: 'User not found'
+        };
+      }
+      if (!['none', 'pending', 'approved', 'rejected'].includes(status)) {
+        return {
+          success: false,
+          message: 'Invalid status. Must be: none, pending, approved, or rejected'
+        };
+      }
+      updatedUser.requestSeller = status;
+      return {
+        success: true,
+        message: 'Seller status updated successfully',
+      }
+    } catch (error) {
+      throw error;
+    }
   }
 }
 
