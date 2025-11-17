@@ -38,7 +38,7 @@ router.get('/categories', (req, res) => productController.getCategories(req, res
 
 /**
  * @route GET /search
- * @description Search products by text query
+ * @description Search products by keyword 
  * @access Public
  */
 router.get('/search', (req, res) => productController.searchProducts(req, res));
