@@ -197,8 +197,7 @@ class AuthService {
   async loginWithFirebase(firebaseToken) {
     try {
       const decodedToken = await this.firebaseService.verifyIdToken(firebaseToken);
-      const { user_id: uid, email, name, email_verified } = decodedToken;
-      
+      const { uid, email, name, email_verified } = decodedToken.token;
       if (!email_verified) {
         return {
           success: false,
