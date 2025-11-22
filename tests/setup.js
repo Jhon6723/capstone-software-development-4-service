@@ -3,16 +3,19 @@ jest.mock('firebase-admin', () => ({
   credential: {
     cert: jest.fn(() => ({})),
   },
-  auth: () => ({
-    verifyIdToken: jest.fn(() => ({ uid: 'test-user' })),
-    getUser: jest.fn(() => ({ uid: 'test-user', email: 'test@example.com' })),
-  }),
+
+  apps: [],
+
+  auth: jest.fn(() => ({
+    verifyIdToken: jest.fn(() => Promise.resolve({ uid: 'test-uid' })),
+  })),
+
   firestore: () => ({
     collection: () => ({
       doc: () => ({
         set: jest.fn(),
-        get: jest.fn(() => ({ exists: true, data: () => ({}) })),
-      }),
-    }),
-  }),
+        get: jest.fn(() => ({ exists: true, data: () => ({}) }))
+      })
+    })
+  })
 }));
