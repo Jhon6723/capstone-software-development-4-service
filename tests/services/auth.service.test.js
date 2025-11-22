@@ -1,7 +1,11 @@
 const AuthService = require('../../src/app/services/auth.service.js');
 
 describe('AuthService validation helpers', () => {
-  const service = new AuthService();
+  let service;
+
+  beforeEach(() => {
+    service = new AuthService();
+  });
 
   test('validateRegistrationData should detect missing fields', () => {
     const result = service.validateRegistrationData({});
