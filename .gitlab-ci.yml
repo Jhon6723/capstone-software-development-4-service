@@ -19,7 +19,7 @@ compile:
   stage: compile
   image: node:$NODE_VERSION
   script:
-    - npm ci
+    - npm install
     - echo "Compile step completed"
   artifacts:
     paths:
