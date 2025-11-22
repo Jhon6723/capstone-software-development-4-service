@@ -38,13 +38,9 @@ build:
     - npm run build || echo "No build step required for Node backend"
   dependencies:
     - compile
-  artifacts:
-    paths:
-      - node_modules/
-    expire_in: 1 hour
   only:
     - main
-    - develop
+    - dev
     - merge_requests
 
 # ------------------ UNIT TESTS ---------------------
@@ -57,7 +53,7 @@ unit_tests:
     - compile
   only:
     - main
-    - develop
+    - dev
     - merge_requests
 
 # ------------------ COVERAGE ---------------------
@@ -74,7 +70,7 @@ coverage:
     - compile
   only:
     - main
-    - develop
+    - dev
     - merge_requests
 
 # ------------------ DOCKER BUILD ---------------------
@@ -96,7 +92,7 @@ build_container_image:
     expire_in: 1 hour
   only:
     - main
-    - develop
+    - dev
 
 # ------------------ PUSH IMAGE TO REGISTRY ---------------------
 push_container_image:
