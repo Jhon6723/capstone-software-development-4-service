@@ -27,7 +27,7 @@ compile:
     expire_in: 1 hour
   only:
     - main
-    - develop
+    - dev
     - merge_requests
 
 # ------------------ BUILD ---------------------
