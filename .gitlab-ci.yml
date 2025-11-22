@@ -150,5 +150,11 @@ push_container_image:
     - docker tag wasi-backend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:$NEW_VERSION
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - echo "Creating Git tag $NEW_VERSION"
+    - git config --global user.email "ci@gitlab.com"
+    - git config --global user.name "GitLab CI"
+    - git tag $NEW_VERSION
+    - git push https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git $NEW_VERSION
+    - echo "Git tag $NEW_VERSION created and pushed"
   only:
     - main
