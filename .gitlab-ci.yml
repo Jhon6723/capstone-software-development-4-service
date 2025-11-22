@@ -1,7 +1,106 @@
 stages:
-  - hello
+  - compile
+  - build
+  - test
+  - coverage
+  - build_image
+  - push_image
 
-hello_backend:
-  stage: hello
+variables:
+  NODE_VERSION: "18"
+  IMAGE_NAME: "wasiqhatu-backend"
+
+cache:
+  paths:
+    - node_modules/
+
+compile:
+  stage: compile
+  image: node:$NODE_VERSION
   script:
-    - echo "Hello World"
+    - echo "Installing dependencies..."
+    - npm ci
+    - echo "Compilation completed"
+  only:
+    - main
+    - develop
+    - merge_requests
+
+build:
+  stage: build
+  image: node:$NODE_VERSION
+  script:
+    - npm ci
+    - echo "Project build completed"
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+  only:
+    - main
+    - develop
+    - merge_requests
+
+unit_tests:
+  stage: test
+  image: node:$NODE_VERSION
+  script:
+    - npm ci
+    - npm test
+  only:
+    - main
+    - develop
+    - merge_requests
+
+coverage:
+  stage: coverage
+  image: node:$NODE_VERSION
+  script:
+    - npm ci
+    - npm test -- --coverage
+    - echo "Coverage report generated"
+  artifacts:
+    paths:
+      - coverage/
+    expire_in: 1 week
+  only:
+    - main
+    - develop
+    - merge_requests
+
+build_container_image:
+  stage: build_image
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - apk add --no-cache docker-compose
+  script:
+    - echo "Building Backend Docker image..."
+    - docker build -t wasi-backend:$CI_COMMIT_SHORT_SHA -f Dockerfile .
+    - echo "Docker images built:"
+    - docker images
+  only:
+    - main
+    - develop
+
+push_container_image:
+  stage: push_image
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - apk add --no-cache docker-compose
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - echo "Tagging Backend image for registry..."
+    - docker tag wasi-backend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - echo "Pushing Backend image to GitLab Registry..."
+    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - echo "Backend image pushed successfully: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
+  only:
+    - main
