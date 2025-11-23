@@ -121,12 +121,6 @@ build_container_image:
     - echo "Building Backend Docker image..."
     - docker build -t wasi-backend:$NEW_VERSION -t wasi-backend:$CI_COMMIT_SHORT_SHA .
     - docker save wasi-backend:$NEW_VERSION -o image.tar
-    - echo "Creating Git tag $NEW_VERSION"
-    - git config --global user.email "ci@gitlab.com"
-    - git config --global user.name "GitLab CI"
-    - git tag $NEW_VERSION
-    - git push origin $NEW_VERSION
-    - echo "Git tag $NEW_VERSION created and pushed"
   artifacts:
     paths:
       - image.tar
