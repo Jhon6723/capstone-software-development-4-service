@@ -46,7 +46,8 @@ class AdminController {
    */
     async updateUserRole(req, res) {
         try {
-            const { id, role } = req.body;
+            const { id } = req.params;
+            const { role } = req.body;
 
             if (!role) {
                 return res.status(400).json({
@@ -81,6 +82,56 @@ class AdminController {
                 });
             }
 
+            res.status(500).json({
+                success: false,
+                message: 'Internal server error'
+            });
+        }
+    }
+
+    /**
+     * Update seller request status (admin only)
+     * @param {Object} req - Express request object
+     * @param {Object} req.params.id - Seller request ID
+     * @param {Object} req.body.status - New status ('approved' or 'rejected')
+     * @param {Object} res - Express response object
+     */
+    async updateSellerStatus(req, res) {
+        try {
+            const { id } = req.params;      // ✅ ID desde la ruta
+            const { status } = req.body;    // ✅ Status desde el body
+
+            if (!status) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Status is required'
+                });
+            }
+
+            // Validar que el status sea válido
+            if (!['approved', 'rejected'].includes(status)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Status must be "approved" or "rejected"'
+                });
+            }
+
+            const result = await this.authService.updateSellerStatus(id, status);
+            
+            if (!result.success) {
+                return res.status(400).json({
+                    success: false,
+                    message: result.message
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                message: 'Seller status updated successfully',
+                data: { user: result.user }
+            });
+        } catch (error) {
+            console.error('Update seller status error:', error.message);
             res.status(500).json({
                 success: false,
                 message: 'Internal server error'
