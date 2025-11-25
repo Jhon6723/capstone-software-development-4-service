@@ -56,7 +56,7 @@ class AdminController {
                 });
             }
 
-            const result = await this.authService.updateUserRole(id, role, req.user._id);
+            const result = await this.authService.updateUserRole(id, role);
 
             res.status(200).json({
                 success: true,
@@ -98,8 +98,8 @@ class AdminController {
      */
     async updateSellerStatus(req, res) {
         try {
-            const { id } = req.params;      // ✅ ID desde la ruta
-            const { status } = req.body;    // ✅ Status desde el body
+            const { id } = req.params;   
+            const { status } = req.body;   
 
             if (!status) {
                 return res.status(400).json({
