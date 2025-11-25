@@ -124,6 +124,13 @@ class AuthController {
 
       const result = await this.authService.loginWithFirebase(firebaseToken);
 
+      if (!result.success) {
+        return res.status(401).json({
+          success: false,
+          message: result.message
+        });
+      }
+
       res.status(200).json({
         success: true,
         message: result.message,
