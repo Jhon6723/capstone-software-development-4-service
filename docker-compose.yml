@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: .
+    restart: always
+
+    networks:
+      - back-end
+
+  lb:
+    image: nginx:latest
+    restart: always
+    ports:
+      - "443:443"
+    volumes:
+      # Bind mount para certificados SSL
+      - ./certificates:/etc/nginx/certs
+      # Bind mount para configuración Nginx
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - backend
+    networks:
+      - back-end
+
+networks:
+  back-end:
+    driver: bridge
