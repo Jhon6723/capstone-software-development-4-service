@@ -1,5 +1,6 @@
 const socketIO = require('socket.io');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const Conversation = require('../domain/entities/conversation.entity');
 const Message = require('../domain/entities/message.entity');
 
@@ -70,6 +71,12 @@ module.exports = (server) => {
       try {
         console.log('📤 Mensaje recibido:', messageData);
 
+        // Validar que conversationId sea un ObjectId válido
+        if (!mongoose.Types.ObjectId.isValid(messageData.conversationId)) {
+          socket.emit('error', { message: 'ID de conversación inválido' });
+          return;
+        }
+        
         // Verificar que la conversación existe y el usuario tiene acceso
         const conversation = await Conversation.findOne({
           _id: messageData.conversationId,

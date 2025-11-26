@@ -45,7 +45,8 @@ class MessageController {
   // Enviar mensaje (alternativa HTTP para cuando WebSocket no esté disponible)
   async sendMessage(req, res) {
     try {
-      const { conversationId, content } = req.body;
+      const { conversationId } = req.params;
+      const { content } = req.body;
       const userId = req.user.id;
 
       // Verificar que la conversación existe y el usuario tiene acceso

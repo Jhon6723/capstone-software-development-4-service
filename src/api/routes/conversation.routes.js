@@ -13,8 +13,8 @@ router.use(authMiddleware.authenticate);
 // GET /api/conversations - Obtener conversaciones del usuario
 router.get('/', (req, res) => conversationController.getConversations(req, res));
 
-// POST /api/conversations - Crear o obtener conversación
-router.post('/', (req, res) => conversationController.getOrCreateConversation(req, res));
+// POST /api/conversations/:productId - Crear o obtener conversación
+router.post('/:productId', (req, res) => conversationController.getOrCreateConversation(req, res));
 
 // GET /api/conversations/:conversationId - Obtener conversación específica
 router.get('/:conversationId', (req, res) => conversationController.getConversation(req, res));

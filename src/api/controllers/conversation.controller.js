@@ -51,7 +51,8 @@ class ConversationController {
   // Crear o obtener conversación existente
   async getOrCreateConversation(req, res) {
     try {
-      const { productId, sellerId } = req.body;
+      const { productId } = req.params;
+      const { sellerId } = req.body;
       const buyerId = req.user.id;
 
       // Buscar conversación existente
