@@ -481,10 +481,10 @@
             "name": "category",
             "in": "query",
             "required": false,
-            "description": "Filter by category (eletronics, clothing,home,crafts)",
+            "description": "Filter by category ( clothing,home,crafts)",
             "schema": { 
               "type": "string", 
-              "example": "electronics" 
+              "example": "crafts" 
             }
           },
           {
@@ -650,7 +650,7 @@
         "description": "Search products by text query",
         "parameters": [
           {
-            "name": "q",
+            "name": "search",
             "in": "query",
             "required": true,
             "description": "Search query",

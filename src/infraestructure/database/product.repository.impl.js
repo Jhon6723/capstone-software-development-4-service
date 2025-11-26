@@ -74,27 +74,31 @@ class ProductRepositoryImpl extends ProductRepository {
     async search(query, options = {}) {
         try {
             if (!query || typeof query !== 'string' || query.trim() === '') return [];
+            
             const { limit = 20, skip = 0 } = options;
+            const searchedText = query.trim();
             
             const results = await Product.find(
                 { 
-                    $text: { $search: query },
+                    $text: { $search: searchedText },
                     isActive: true
                 },
                 { 
-                    score: { $meta: 'textScore' },
                     name: 1,
                     description: 1,
                     price: 1,
                     stock: 1,
+                    category: 1,
+                    images: 1,
                     createdBy: 1,
                     createdAt: 1,
                     updatedAt: 1
                 }
             )
-            .sort({ score: { $meta: 'textScore' } })
+            .sort({ relevanceScore: { $meta: 'textScore' } })
             .skip(parseInt(skip, 10))
             .limit(parseInt(limit, 10));
+            
             return results;
         } catch (error) {
             throw error;

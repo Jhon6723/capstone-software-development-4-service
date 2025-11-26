@@ -76,16 +76,30 @@ class ProductController {
 
     /**
      * Search products by text query
-     * Query params: q (string), limit (number), skip (number)
+     * Query params: search (string), limit (number), skip (number)
      */
     async searchProducts(req, res) {
         try {
-            const { q, limit, skip } = req.query;
+            const { search, limit, skip } = req.query;
+            if (!search || search.trim() === '') {
+                return res.status(400).json({ 
+                    success: false, 
+                    message: 'search term is required' 
+                });
+            }
+
             const options = {};
             if (limit) options.limit = parseInt(limit, 10);
             if (skip) options.skip = parseInt(skip, 10);
-            const results = await this.productService.searchProducts(q, options);
-            res.status(200).json(results);
+            
+            const results = await this.productService.searchProducts(search, options);
+            
+            return res.status(200).json({
+                success: true,
+                data: results,
+                count: results.length,
+                query: search.trim()
+            });
         } catch (error) {
             res.status(500).json({ error: error.message });
         }
