@@ -15,7 +15,7 @@ app.use(express.json());
 app.use(cors());
 
 // Serve static files from uploads directory
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Import routes
 const authRoutes = require('./api/routes/auth.routes');
