@@ -315,22 +315,15 @@ class AuthService {
   }
 
   /**
- * (admin only operation)
- * @param {string} userId - User ID to update
- * @param {string} newRole - New role ('user', 'admin', 'seller')
- * @param {Object} adminUser - Admin user performing the operation
- * @returns {Promise<Object>} Updated user
- */
-  async updateUserRole(userId, newRole, adminUser) {
+   * (admin only operation)
+   * @param {string} userId - User ID to update
+   * @param {string} newRole - New role ('user', 'admin', 'seller')
+   * @param {Object} adminUser - Admin user performing the operation
+   * @returns {Promise<Object>} Updated user
+   */
+  async updateUserRole(userId, newRole) {
     try {
-      // Validate admin permissions
-      if (adminUser.role !== 'admin') {
-        return {
-          success: false,
-          message: 'Only administrators can update user roles'
-        }
-      }
-
+      
       // Validate new role
       const validRoles = ['user', 'admin', 'seller'];
       if (!validRoles.includes(newRole)) {
@@ -437,6 +430,31 @@ class AuthService {
       isValid: errors.length === 0,
       errors
     };
+  }
+
+  async updateSellerStatus(id, status) {
+    try {
+      const updatedUser = await this.userRepository.updateSellerRequest(id, status);
+      if (!updatedUser) {
+        return {
+          success: false,
+          message: 'User not found'
+        };
+      }
+      if (!['none', 'pending', 'approved', 'rejected'].includes(status)) {
+        return {
+          success: false,
+          message: 'Invalid status. Must be: none, pending, approved, or rejected'
+        };
+      }
+      return {
+        success: true,
+        message: 'Seller status updated successfully',
+        user: updatedUser
+      }
+    } catch (error) {
+      throw error;
+    }
   }
 }
 

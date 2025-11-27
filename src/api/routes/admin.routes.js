@@ -25,5 +25,12 @@ router.get('/users', (req, res) => adminController.getAllUsers(req, res));
  */
 router.put('/users/:id/role', (req, res) => adminController.updateUserRole(req, res));
 
+/**
+ * @route   PUT /api/admin/seller-requests/:id
+ * @desc    Update seller request status (approve/reject)
+ * @access  Admin
+ * @body    { status: 'approved' | 'rejected' }
+ */
+router.put('/seller-requests/:id', (req, res) => adminController.updateSellerStatus(req, res));
 
 module.exports = router;

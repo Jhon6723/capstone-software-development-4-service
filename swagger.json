@@ -1448,7 +1448,7 @@
 
     "/api/admin/seller-requests/{id}": {
       "put": {
-        "summary": "Process seller request (Admin only)",
+        "summary": "Update seller request status (Admin only)",
         "description": "Approve or reject a seller request. Only accessible by administrators.",
         "security": [
           {
@@ -1471,21 +1471,21 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "action": {
+                  "status": {
                     "type": "string",
-                    "enum": ["approve", "reject"],
-                    "example": "approve",
-                    "description": "Action to take on the seller request"
+                    "enum": ["approved", "rejected"],
+                    "example": "approved",
+                    "description": "New status for the seller request"
                   }
                 },
-                "required": ["action"]
+                "required": ["status"]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Seller request processed successfully",
+            "description": "Seller status updated successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -1494,11 +1494,7 @@
                     "success": { "type": "boolean", "example": true },
                     "message": {
                       "type": "string",
-                      "example": "Seller request approved successfully",
-                      "enum": [
-                        "Seller request approved successfully",
-                        "Seller request rejected"
-                      ]
+                      "example": "Seller status updated successfully"
                     },
                     "data": {
                       "type": "object",
@@ -1512,7 +1508,7 @@
             }
           },
           "400": {
-            "description": "Bad request - Invalid action or no pending request",
+            "description": "Bad request - Invalid status or missing data",
             "content": {
               "application/json": {
                 "schema": {
@@ -1521,13 +1517,7 @@
                     "success": { "type": "boolean", "example": false },
                     "message": {
                       "type": "string",
-                      "example": "Invalid action. Must be approve or reject",
-                      "enum": [
-                        "Action is required (approve or reject)",
-                        "Invalid action. Must be approve or reject",
-                        "User not found",
-                        "User does not have a pending seller request"
-                      ]
+                      "example": "User ID and status are required"
                     }
                   }
                 }
@@ -1548,7 +1538,7 @@
                   "type": "object",
                   "properties": {
                     "success": { "type": "boolean", "example": false },
-                    "message": { "type": "string", "example": "Only administrators can process seller requests" }
+                    "message": { "type": "string", "example": "Only administrators can update seller status" }
                   }
                 }
               }

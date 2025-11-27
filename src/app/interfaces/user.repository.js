@@ -40,6 +40,15 @@ class UserRepository {
   async updateRole(id, role) {
     throw new Error('Method not implemented');
   }
+  
+  /**
+   * update seller status
+   * @param {string} id 
+   * @param {string} status 
+   */
+  async updateSellerStatus(id, status) {
+    throw new Error('Method not implemented');
+  }
 
   /**
    * Find user by email
