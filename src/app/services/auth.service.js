@@ -141,11 +141,30 @@ class AuthService {
    * @param {string} token - JWT token
    * @returns {Object} Decoded token payload
    */
-    verifyToken(token) {
+  verifyToken(token) {
     try {
-      return jwt.verify(token, this.jwtSecret);
+      console.log('🔐 JWT Verification - Input token:', {
+        tokenLength: token?.length,
+        first50: token?.substring(0, 50) + '...',
+        secret: this.jwtSecret ? 'PRESENT' : 'MISSING',
+        secretLength: this.jwtSecret?.length
+      });
+      
+      const decoded = jwt.verify(token, this.jwtSecret);
+      
+      console.log('✅ JWT Verification - Success:', {
+        userId: decoded.id,
+        email: decoded.email,
+        role: decoded.role
+      });
+      
+      return decoded;
     } catch (error) {
-      console.log(token)
+      console.log('❌ JWT Verification - Failed:', {
+        error: error.message,
+        tokenIssuedAt: jwt.decode(token)?.iat,
+        tokenExpiresAt: jwt.decode(token)?.exp
+      });
       throw new Error('Invalid JWT token');
     }
   }
@@ -157,9 +176,15 @@ class AuthService {
    */
   async verifyAnyToken(token) {
     try {
+      console.log('🔄 verifyAnyToken called with token length:', token?.length);
+
+      // First try JWT
       try {
+        console.log('🔐 Attempting JWT verification...');
         const decoded = this.verifyToken(token);
         const user = await this.userRepository.findById(decoded.id);
+        
+        console.log('👤 User found via JWT:', user ? user._id : 'NOT FOUND');
         
         if (!user) {
           return {
@@ -170,9 +195,15 @@ class AuthService {
 
         return { success: true, user, source: 'jwt' };
       } catch (jwtError) {
+        console.log('❌ JWT verification failed, trying Firebase...:', jwtError.message);
+
+        // If JWT fails, try Firebase
         try {
+          console.log('🔥 Attempting Firebase verification...');
           const decodedFirebaseToken = await this.firebaseService.verifyIdToken(token);
           let user = await this.userRepository.findByFirebaseUid(decodedFirebaseToken.uid);
+          
+          console.log('👤 Firebase user found:', user ? user._id : 'NOT FOUND');
           
           if (!user) {
             const result = await this.loginWithFirebase(token);
@@ -181,19 +212,21 @@ class AuthService {
           
           return { user, source: 'firebase' };
         } catch (firebaseError) {
+          console.log('❌ Both JWT and Firebase failed:', firebaseError.message);
           throw new Error('Invalid token - neither JWT nor Firebase');
         }
       }
     } catch (error) {
+      console.log('💥 verifyAnyToken completely failed:', error.message);
       throw error;
     }
   }
 
   /**
- * Login or register user with Firebase token
- * @param {string} firebaseToken - Firebase ID token
- * @returns {Promise<Object>} User data and tokens
- */
+   * Login or register user with Firebase token
+   * @param {string} firebaseToken - Firebase ID token
+   * @returns {Promise<Object>} User data and tokens
+   */
   async loginWithFirebase(firebaseToken) {
     try {
       const decodedToken = await this.firebaseService.verifyIdToken(firebaseToken);
@@ -223,7 +256,6 @@ class AuthService {
           });
         }
       } 
-
 
       if (!user.isActive) {
         return {
