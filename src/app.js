@@ -5,8 +5,10 @@ const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('../swagger.json'); 
 const dbConfig = require('./infraestructure/db.config');
 const path = require('path');
+const http = require('http');
 
 const app = express();
+const server = http.createServer(app);
 
 // Middleware para JSON
 app.use(express.json());
@@ -24,6 +26,10 @@ const userRoutes = require('./api/routes/user.routes');
 const adminRoutes = require('./api/routes/admin.routes');
 const reviewRoutes = require('./api/routes/review.routes');
 
+// 👇 Importar nuevas rutas de mensajes
+const messageRoutes = require('./api/routes/message.routes');
+const conversationRoutes = require('./api/routes/conversation.routes');
+
 // Configurar Swagger UI
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
@@ -33,13 +39,19 @@ app.use('/api/products', productRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/conversations', conversationRoutes);
+
+const setupWebSocket = require('./websocket/socket.setup');
+const io = setupWebSocket(server);
 
 // Ruta de prueba
 app.get('/', (req, res) => {
   res.json({ 
     message: 'WasiQhatu API is running!',
     database: dbConfig.getConnectionStatus(),
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    websocket: 'Active'
   });
 });
 
@@ -49,7 +61,8 @@ app.get('/health', (req, res) => {
   res.json({
     status: 'OK',
     database: dbStatus,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    websocket: 'active'
   });
 });
 
@@ -62,9 +75,10 @@ async function startServer() {
     console.warn('⚠️ Starting server without MongoDB connection...');
   }
 
-  app.listen(PORT, () => {
-    console.log(`Servidor corriendo en http://localhost:${PORT}`);
-    console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);;
+  server.listen(PORT, () => { // 👈 Cambiar app.listen por server.listen
+    console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
+    console.log(`📚 Swagger UI disponible en http://localhost:${PORT}/api-docs`);
+    console.log(`🔌 WebSocket activo en ws://localhost:${PORT}`);
   });
 }
 
@@ -73,4 +87,4 @@ if (require.main === module) {
   startServer();
 }
 
-module.exports = app;
+module.exports = { app, server };
