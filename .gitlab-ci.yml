@@ -181,7 +181,7 @@ push_container_image:
 # ------------------ DEPLOY TO DEV SERVER ---------------------
 deploy_dev:
   stage: deploy
-  image: alpine:latest
+  image: alpine:3.19
   dependencies:
     - push_container_image
   before_script:
