@@ -171,7 +171,7 @@ push_container_image:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - docker tag wasi-backend:$NEW_VERSION $CI_REGISTRY_IMAGE/backend:$NEW_VERSION
-    - docker tag wasi-backend:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - docker tag wasi-backend:$NEW_VERSION $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/backend:$NEW_VERSION
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
   only:
