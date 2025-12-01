@@ -3,12 +3,15 @@ stages:
   - build
   - test
   - coverage
+  - quality
   - build_image
   - push_image
   - deploy
 
 variables:
   NODE_VERSION: "18"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  GIT_DEPTH: "0"
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -74,6 +77,27 @@ coverage:
     - dev
     - merge_requests
 
+# quality
+sonar_scan:
+  stage: quality
+  image:
+    name: sonarsource/sonar-scanner-cli:11
+    entrypoint: [""]
+  cache:
+    policy: pull-push
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+  script:
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+  allow_failure: false
+  dependencies:
+    - coverage
+  only:
+    - main
+    - dev
+    - merge_requests
 # ------------------ DOCKER BUILD ---------------------
 build_container_image:
   stage: build_image
