@@ -178,7 +178,6 @@ push_container_image:
   only:
     - main
 
-# ------------------ DEPLOY TO DEV SERVER ---------------------
 deploy_dev:
   stage: deploy
   image: alpine:3.19
@@ -193,12 +192,20 @@ deploy_dev:
     - ssh-keyscan -H 10.27.5.174 >> ~/.ssh/known_hosts
   script:
     - |
-      ssh user@10.27.5.174 << 'EOF'
+      # Pasar variables explícitamente al servidor remoto
+      ssh jrivera@10.27.5.174 bash -s "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY_USER" "$CI_REGISTRY" "$CI_REGISTRY_IMAGE" "$NEW_VERSION" << 'EOF'
+        # Recibir parámetros
+        REGISTRY_PASSWORD="$1"
+        REGISTRY_USER="$2"
+        REGISTRY="$3"
+        REGISTRY_IMAGE="$4"
+        VERSION="$5"
+        
         # Login al registry de GitLab
-        echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+        echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USER" --password-stdin "$REGISTRY"
         
         # Pull de la nueva imagen
-        docker pull $CI_REGISTRY_IMAGE/backend:$NEW_VERSION
+        docker pull "$REGISTRY_IMAGE/backend:$VERSION"
         
         # Detener y eliminar contenedor anterior si existe
         docker stop wasi-backend || true
@@ -209,7 +216,7 @@ deploy_dev:
           --name wasi-backend \
           -p 5000:5000 \
           --restart unless-stopped \
-          $CI_REGISTRY_IMAGE/backend:$NEW_VERSION
+          "$REGISTRY_IMAGE/backend:$VERSION"
       EOF
   environment:
     name: development
