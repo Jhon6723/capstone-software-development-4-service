@@ -143,7 +143,7 @@ build_container_image:
       echo "NEW_VERSION=$NEW_VERSION" > version.env
   script:
     - echo "Building Backend Docker image..."
-    - docker build -t wasi-backend:$NEW_VERSION -t wasi-backend:$CI_COMMIT_SHORT_SHA .
+    - docker build -t wasi-backend:$NEW_VERSION .
     - docker save wasi-backend:$NEW_VERSION -o image.tar
   artifacts:
     paths:
