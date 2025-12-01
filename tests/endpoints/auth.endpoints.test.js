@@ -1,5 +1,5 @@
 const request = require('supertest');
-const app = require('../../src/app.js');
+const { app } = require('../../src/app.js');
 
 describe('Basic endpoints', () => {
   test('GET / should return running message', async () => {
