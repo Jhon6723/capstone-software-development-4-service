@@ -350,7 +350,6 @@ class AuthService {
    * (admin only operation)
    * @param {string} userId - User ID to update
    * @param {string} newRole - New role ('user', 'admin', 'seller')
-   * @param {Object} adminUser - Admin user performing the operation
    * @returns {Promise<Object>} Updated user
    */
   async updateUserRole(userId, newRole) {
@@ -362,14 +361,6 @@ class AuthService {
         return {
           success: false,
           message: 'Invalid role. Must be: user, admin, or seller'
-        };
-      }
-
-      // Prevent admin from demoting themselves
-      if (userId === adminUser._id.toString() && newRole !== 'admin') {
-        return {
-          success: false,
-          message: 'Administrators cannot change their own role'
         };
       }
 
