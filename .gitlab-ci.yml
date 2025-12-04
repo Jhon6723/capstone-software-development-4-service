@@ -172,6 +172,7 @@ push_container_image:
   script:
     - docker tag wasi-backend:$NEW_VERSION $CI_REGISTRY_IMAGE_BE/backend:$NEW_VERSION
     - docker tag wasi-backend:$NEW_VERSION $CI_REGISTRY_IMAGE_BE/backend:$CI_COMMIT_SHORT_SHA
+    - docker tag wasi-backend:$NEW_VERSION $CI_REGISTRY_IMAGE_BE/backend:latest
     - docker push $CI_REGISTRY_IMAGE_BE/backend:$NEW_VERSION
     - docker push $CI_REGISTRY_IMAGE_BE/backend:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE_BE/backend:latest
