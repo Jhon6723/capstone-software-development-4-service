@@ -55,6 +55,14 @@ app.get('/', (req, res) => {
   });
 });
 
+// Ruta de testing de estado del sistema
+app.get('/status', (req, res) => {
+  res.json({
+    message: 'System is up and running',
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Health check route
 app.get('/health', (req, res) => {
   const dbStatus = dbConfig.isConnected() ? 'healthy' : 'unhealthy';
